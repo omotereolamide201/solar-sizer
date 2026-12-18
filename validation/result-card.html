@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>solar-sizer example result</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap');
+  :root {
+    --ink: #13233a;
+    --muted: #55657a;
+    --line: #d8dee6;
+    --sun: #f2a900;
+    --sun-soft: #fff4d6;
+    --paper: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    width: 1080px;
+    height: 1350px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Schibsted Grotesk", system-ui, sans-serif;
+  }
+  .card {
+    height: 100%;
+    padding: 72px 80px 64px;
+    display: flex;
+    flex-direction: column;
+  }
+  .head { border-bottom: 3px solid var(--ink); padding-bottom: 32px; }
+  .home { margin: 0; font-size: 30px; color: var(--muted); font-weight: 500; }
+  h1 {
+    margin: 10px 0 0;
+    font-size: 64px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .inputs {
+    margin: 22px 0 0;
+    font-size: 26px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .rows { margin-top: 12px; flex: 1; }
+  .row {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 24px;
+    padding: 30px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .part { font-size: 30px; font-weight: 700; }
+  .size {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .size mark {
+    background: linear-gradient(transparent 62%, var(--sun) 62%, var(--sun) 92%, transparent 92%);
+    color: inherit;
+  }
+  .why { margin-top: 8px; font-size: 24px; color: var(--muted); }
+  .foot {
+    margin-top: 32px;
+    padding: 26px 30px;
+    background: var(--sun-soft);
+    border-left: 8px solid var(--sun);
+    font-size: 25px;
+    line-height: 1.4;
+  }
+  .foot strong { font-weight: 700; }
+  .brand {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 24px;
+    color: var(--muted);
+  }
+  .brand b { color: var(--ink); font-weight: 800; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="head">
+    <p class="home">Example: Lagos flat, 12-hour night outage</p>
+    <h1>What this home needs</h1>
+    <p class="inputs">6 bulbs, 3 fans, TV and decoder, chest freezer, router, laptop, 4 phones.<br>
+    3,935 Wh used during the outage. LiFePO4 battery. 3.82 sun hours (July).</p>
+  </div>
+
+  <div class="rows">
+    <div class="row">
+      <div class="part">Inverter</div>
+      <div><div class="size"><mark>1.5 kVA</mark>, 24 V</div>
+        <div class="why">670 W of loads plus margin; freezer start 970 W</div></div>
+    </div>
+    <div class="row">
+      <div class="part">Battery</div>
+      <div><div class="size"><mark>5.12 kWh</mark></div>
+        <div class="why">1 × 25.6 V 200 Ah LiFePO4 (4,602 Wh needed)</div></div>
+    </div>
+    <div class="row">
+      <div class="part">Solar panels</div>
+      <div><div class="size"><mark>3 × 550 W</mark></div>
+        <div class="why">1,650 W: refills the battery from sun alone</div></div>
+    </div>
+    <div class="row">
+      <div class="part">Charge controller</div>
+      <div><div class="size"><mark>100 A</mark> MPPT</div>
+        <div class="why">Or a hybrid inverter with 86 A+ solar charging</div></div>
+    </div>
+  </div>
+
+  <div class="foot"><strong>Preliminary estimate.</strong> Have a qualified installer check the design before you buy.</div>
+  <div class="brand"><span><b>solar-sizer</b>, a free open-source calculator (in planning)</span><span>Do these numbers match what you'd install?</span></div>
+</div>
+</body>
+</html>

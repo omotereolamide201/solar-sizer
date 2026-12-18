@@ -1,0 +1,93 @@
+# solar-sizer
+
+**Work out what solar panels, inverter and batteries you need, from the appliances you actually use.**
+
+> **Status: proposal.** Nothing is built yet. This page describes what the tool will do so that installers and solar users can tell me what's wrong or missing before I write the code. Please [open an issue](../../issues) or reply where you found this link.
+
+## The problem
+
+Ask "what inverter and battery do I need?" on a forum and you usually get a rule of thumb or a parts list, not a calculation. Vendor calculators exist, but most are built to collect leads, assume a home with steady grid power, and size systems for off-grid cabins rather than for a home that gets a few hours of grid a day.
+
+solar-sizer is a free, open-source calculator that starts from your appliance list and shows every step of the working.
+
+## What it will do
+
+You list your appliances, how many of each, and how long each runs while the grid is off. You pick where you live and your battery type. It tells you, in the sizes shops sell:
+
+- **Inverter**: size in kVA and system voltage (12, 24 or 48 V), checked against the start-up surge of fridges, freezers, pumps and air conditioners
+- **Battery bank**: total kWh and Ah, and how to make it from common units (for example 1 × 25.6 V 200 Ah)
+- **Solar panels**: total watts and number of panels
+- **Charge controller**: amps, for a separate MPPT controller or the one built into a hybrid inverter
+
+It will work in two modes:
+
+- **Backup**: the grid is on for part of the day and the battery covers the outages. This is the common case in Nigeria, Pakistan and many other places.
+- **Off-grid**: no grid at all; the battery covers one or more days without sun.
+
+## Example: a Lagos flat with a 12-hour night outage
+
+| Appliance | Watts | Qty | Hours during outage | Energy |
+| --- | ---: | ---: | ---: | ---: |
+| LED bulbs | 10 | 6 | 6 | 360 Wh |
+| Ceiling fans | 75 | 3 | 8 | 1,800 Wh |
+| TV + decoder | 120 | 1 | 4 | 480 Wh |
+| Chest freezer (motor) | 150 | 1 | 6 | 900 Wh |
+| Wi-Fi router | 10 | 1 | 12 | 120 Wh |
+| Laptop | 65 | 1 | 3 | 195 Wh |
+| Phone chargers | 10 | 4 | 2 | 80 Wh |
+| **Total** | **670 W if all on** | | | **3,935 Wh** |
+
+Battery: LiFePO4. Sun: 3.82 peak sun hours, Lagos's worst month (July).
+
+**Result**
+
+| Part | Size | Working |
+| --- | --- | --- |
+| Inverter | **1.5 kVA, 24 V** | 670 W × 1.25 margin = 838 W; 1.5 kVA × 0.8 power factor = 1,200 W. Surge: freezer start 450 W + other loads 520 W = 970 W |
+| Battery | **5.12 kWh: 1 × 25.6 V 200 Ah LiFePO4** | 3,935 Wh ÷ (0.9 depth of discharge × 0.95 efficiency) = 4,602 Wh needed |
+| Panels | **1,650 W: 3 × 550 W** | 3,935 Wh ÷ (3.82 sun hours × 0.75 performance ratio) = 1,373 W needed |
+| Charge controller | **100 A MPPT** | 1,650 W ÷ 24 V × 1.25 = 86 A |
+
+In backup mode the grid also charges the battery, so the panels here are sized to refill it from the sun alone, even in July.
+
+## How it calculates (draft rules: please check these)
+
+1. **Energy**: watts × quantity × hours used during the outage (backup) or per day (off-grid).
+2. **Inverter**: continuous rating at least 1.25 × everything that can run at once. Converted to kVA at a 0.8 power factor and rounded up to common sizes (1, 1.5, 2.5, 3.5, 5, 7.5, 10 kVA). Surge check: the largest motor's start-up power (about 3 × running for fridges, freezers, pumps and non-inverter ACs) plus everything else running.
+3. **System voltage**: chosen from the larger of the inverter and panel power: up to 1,000 W → 12 V, up to 3,000 W → 24 V, above that → 48 V.
+4. **Battery**: energy ÷ (usable depth of discharge × efficiency). Defaults: LiFePO4 90% and 95%; lead-acid or AGM 50% and 85%. Off-grid mode multiplies by days of autonomy. All defaults can be changed.
+5. **Panels**: energy ÷ (worst-month peak sun hours × 0.75), rounded up to whole panels.
+6. **Charge controller**: panel watts ÷ system voltage × 1.25.
+
+The method follows the standard stand-alone PV sizing procedure (Sandia's *Stand-Alone Photovoltaic Systems* handbook and IEEE 1562), with a backup mode added.
+
+## How it will be packaged
+
+- A small JavaScript library with no dependencies, for developers and installers' websites
+- A `<solar-sizer>` element that installers can drop into any web page
+- A free web app that works offline on a phone, with a shareable link to your result
+
+## Not in the first version
+
+Cable and breaker sizing, payback and tariff maths, product recommendations, and hour-by-hour simulation.
+
+## Sun data
+
+Peak sun hours come from [NASA POWER](https://power.larc.nasa.gov/) monthly climatology (2001–2025), which is free and needs no account. A table of major cities will be built in, so the app works offline. You can also type your own figure.
+
+## Important
+
+Results are a **preliminary estimate**. Have a qualified installer check the design before you buy equipment. An undersized system can overheat cables and damage batteries.
+
+## Feedback wanted
+
+I especially want to hear from installers and people who have bought a system:
+
+- Do the example results match what you would install for that home?
+- Are any of the draft rules or defaults wrong for your market?
+- Which appliances and battery products should be built in?
+- Would you use this on your website, or share results with customers over WhatsApp?
+
+## License
+
+[MIT](LICENSE) © Omotere Olamide
