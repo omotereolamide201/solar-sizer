@@ -2,7 +2,9 @@
 
 **Work out what solar panels, inverter and batteries you need, from the appliances you actually use.**
 
-> **Status: proposal.** Nothing is built yet. This page describes what the tool will do so that installers and solar users can tell me what's wrong or missing before I write the code. Please [open an issue](../../issues) or reply where you found this link.
+**[Try the early preview](https://omotereolamide201.github.io/solar-sizer/)**
+
+> **Status: early preview.** The calculator works, but the rules below are drafts. I'm asking installers and solar users to tell me what's wrong or missing before building the full tool. Please [open an issue](../../issues) or reply where you found this link.
 
 ## The problem
 
@@ -10,7 +12,7 @@ Ask "what inverter and battery do I need?" on a forum and you usually get a rule
 
 solar-sizer is a free, open-source calculator that starts from your appliance list and shows every step of the working.
 
-## What it will do
+## What it does
 
 You list your appliances, how many of each, and how long each runs while the grid is off. You pick where you live and your battery type. It tells you, in the sizes shops sell:
 
@@ -53,19 +55,19 @@ In backup mode the grid also charges the battery, so the panels here are sized t
 ## How it calculates (draft rules: please check these)
 
 1. **Energy**: watts × quantity × hours used during the outage (backup) or per day (off-grid).
-2. **Inverter**: continuous rating at least 1.25 × everything that can run at once. Converted to kVA at a 0.8 power factor and rounded up to common sizes (1, 1.5, 2.5, 3.5, 5, 7.5, 10 kVA). Surge check: the largest motor's start-up power (about 3 × running for fridges, freezers, pumps and non-inverter ACs) plus everything else running.
+2. **Inverter**: continuous rating at least 1.25 × everything that can run at once. Converted to kVA at a 0.8 power factor and rounded up to common sizes (1, 1.5, 2.5, 3.5, 5, 7.5, 10, 15 kVA). Surge check: the largest motor's start-up power (about 3 × running for fridges, freezers, pumps and non-inverter ACs) plus everything else running must fit within 2 × the inverter's rating, a typical short surge capacity.
 3. **System voltage**: chosen from the larger of the inverter and panel power: up to 1,000 W → 12 V, up to 3,000 W → 24 V, above that → 48 V.
-4. **Battery**: energy ÷ (usable depth of discharge × efficiency). Defaults: LiFePO4 90% and 95%; lead-acid or AGM 50% and 85%. Off-grid mode multiplies by days of autonomy. All defaults can be changed.
+4. **Battery**: energy ÷ (usable depth of discharge × efficiency). Defaults: LiFePO4 90% and 95%; lead-acid or AGM 50% and 85%. Off-grid mode multiplies by days of autonomy. The bank is built from common units (LiFePO4 at 12.8, 25.6 or 51.2 V in 100 or 200 Ah; lead-acid as 12 V 200 Ah in series), choosing the smallest bank that covers the need.
 5. **Panels**: energy ÷ (worst-month peak sun hours × 0.75), rounded up to whole panels.
 6. **Charge controller**: panel watts ÷ system voltage × 1.25.
 
 The method follows the standard stand-alone PV sizing procedure (Sandia's *Stand-Alone Photovoltaic Systems* handbook and IEEE 1562), with a backup mode added.
 
-## How it will be packaged
+## How it is packaged
 
-- A small JavaScript library with no dependencies, for developers and installers' websites
-- A `<solar-sizer>` element that installers can drop into any web page
-- A free web app that works offline on a phone, with a shareable link to your result
+- **Now:** the [early preview](https://omotereolamide201.github.io/solar-sizer/), a free web page with a shareable link to your result. Your inputs stay in the link and are never sent to a server.
+- **Now:** [`src/core.js`](src/core.js), the sizing rules as a small JavaScript module with no dependencies, with tests.
+- **Planned:** a `<solar-sizer>` element that installers can drop into any web page, and offline use on a phone.
 
 ## Not in the first version
 
@@ -73,7 +75,11 @@ Cable and breaker sizing, payback and tariff maths, product recommendations, and
 
 ## Sun data
 
-Peak sun hours come from [NASA POWER](https://power.larc.nasa.gov/) monthly climatology (2001–2025), which is free and needs no account. A table of major cities will be built in, so the app works offline. You can also type your own figure.
+Peak sun hours come from [NASA POWER](https://power.larc.nasa.gov/) monthly climatology (2001–2025), which is free and needs no account. A table of 14 cities (8 in Nigeria, plus Accra, Nairobi, Johannesburg, Cape Town, Karachi and Lahore) is built in, in [`src/sun-hours.js`](src/sun-hours.js). You can also type your own figure.
+
+## Run it yourself
+
+The page has no build step. Serve the folder with any static server and open `index.html`, for example `npx serve .`. Run the tests with `npm test` (Node 18 or newer).
 
 ## Important
 

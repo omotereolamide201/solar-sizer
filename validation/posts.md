@@ -1,6 +1,6 @@
 # Demand check: posts, installer questions and tracker
 
-Run this for two weeks (until about 1 January) before building. Attach `result-card.png` to every post. Posts link to the spec at https://github.com/omotereolamide201/solar-sizer.
+Run this for two weeks (until about 1 January) before building the full tool. Attach `result-card.png` to every post. Posts link to the early preview at https://omotereolamide201.github.io/solar-sizer/, where people can try their own homes, and to the spec at https://github.com/omotereolamide201/solar-sizer.
 
 Each forum has its own rules on self-promotion. These posts ask for feedback on a free tool and sell nothing, which most solar forums allow, but read each forum's rules before posting.
 
@@ -14,7 +14,7 @@ Good day all,
 
 I'm building a free, open-source calculator that works out inverter, battery, panel and charge-controller sizes from the appliances you actually run during NEPA outages, not rules of thumb.
 
-Before I write the code, I want installers and people who have bought systems to check my maths. The picture shows what it would recommend for a Lagos flat with a 12-hour night outage:
+An early version is up, and I want installers and people who have bought systems to check my maths before I go further. The picture shows what it recommends for a Lagos flat with a 12-hour night outage:
 
 - 6 LED bulbs, 3 ceiling fans, TV + decoder, chest freezer, router, laptop, 4 phones
 - 3,935 Wh used during the outage
@@ -26,7 +26,8 @@ My questions:
 2. What appliances should be built in (pressing iron, borehole pump, 1 HP AC...)?
 3. Installers: would you use a tool like this with customers, or share results on WhatsApp?
 
-It will be free and open source. Full working: https://github.com/omotereolamide201/solar-sizer
+Try it with your own appliances: https://omotereolamide201.github.io/solar-sizer/
+It shows every step of the working. Free and open source: https://github.com/omotereolamide201/solar-sizer
 
 ---
 
@@ -35,6 +36,8 @@ It will be free and open source. Full working: https://github.com/omotereolamide
 **Title:** Sanity-check my backup sizing rules before I build a free calculator
 
 I'm building a free, open-source (MIT) sizing calculator for homes with **unreliable grid power**: the grid is on part of the day and a battery covers the outages, which is the normal case in Nigeria, Pakistan and similar places. Most calculators I found assume either steady grid power or a fully off-grid cabin.
+
+There's an early preview you can try: https://omotereolamide201.github.io/solar-sizer/
 
 Draft rules (example in the image):
 
@@ -46,13 +49,13 @@ Draft rules (example in the image):
 
 What would you change? Anything that would get someone into trouble if they trusted these numbers?
 
-Full spec: https://github.com/omotereolamide201/solar-sizer
+Full spec and code: https://github.com/omotereolamide201/solar-sizer
 
 ---
 
 ## 3. Message to installers (WhatsApp, Facebook, or in person)
 
-Hello [name], I'm a developer building a free tool that sizes solar, inverter and battery systems from a customer's appliance list. Before I build it, I'm asking a few installers to check the numbers. Could I ask you 5 quick questions? Here's an example result (picture attached).
+Hello [name], I'm a developer building a free tool that sizes solar, inverter and battery systems from a customer's appliance list. An early version is up, and I'm asking a few installers to check the numbers before I go further. Could I ask you 5 quick questions? Here's an example result (picture attached), and you can try your own customers' homes here: https://omotereolamide201.github.io/solar-sizer/
 
 1. For this house, what would you have installed? Same, bigger or smaller, and why?
 2. How do you size systems for customers today: a spreadsheet, an app, or experience?
@@ -60,7 +63,7 @@ Hello [name], I'm a developer building a free tool that sizes solar, inverter an
 4. Would you use a tool like this with customers? On your website, on your phone, or by sending a link on WhatsApp?
 5. Which appliances and battery brands do your customers ask about most?
 
-Thank you. I'll share the tool with you first when it's ready.
+Thank you. I'll share the finished tool with you first.
 
 ---
 
@@ -68,7 +71,7 @@ Thank you. I'll share the tool with you first when it's ready.
 
 Fill this in as replies come in.
 
-| Date | Where | Who (installer / buyer / other) | Did they check the numbers? | Would they use it? How? | Corrections or requests |
+| Date | Where | Who (installer / buyer / other) | Did they check the numbers or try the preview? | Would they use it? How? | Corrections or requests |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |
 

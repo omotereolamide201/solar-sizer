@@ -1,0 +1,12 @@
+{
+  "name": "solar-sizer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Size solar panels, inverter, batteries and charge controller from the appliances you use. Early preview.",
+  "license": "MIT",
+  "author": "Omotere Olamide (https://github.com/omotereolamide201)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

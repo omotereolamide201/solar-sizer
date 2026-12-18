@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>solar-sizer: what solar, inverter and battery do you need?</title>
+  <meta name="description" content="Free calculator: size your inverter, battery, solar panels and charge controller from the appliances you actually use. Early preview.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #13233a;
+      --muted: #55657a;
+      --line: #d8dee6;
+      --paper: #f6f8fa;
+      --surface: #ffffff;
+      --sun: #f2a900;
+      --sun-soft: #fff4d6;
+      --link: #0b5cad;
+      --warn: #a33a00;
+      --warn-soft: #fdebe1;
+      --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 1rem/1.5 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--link); text-underline-offset: 0.2em; }
+    :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+
+    header.top {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+      padding-top: 1.25rem; padding-bottom: 1.25rem;
+    }
+    .name { font-weight: 800; font-size: 1.125rem; }
+    .tag {
+      margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+      background: var(--sun-soft); color: var(--ink); font-size: 0.8125rem; font-weight: 500;
+    }
+
+    .intro { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    h1 {
+      margin: 0; max-width: 24ch;
+      font-size: clamp(1.75rem, 4vw, 2.625rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .lede { margin: 0.75rem 0 0; max-width: 60ch; color: var(--muted); font-size: 1.0625rem; }
+
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 2rem; align-items: start; padding-bottom: 3rem;
+    }
+
+    fieldset { border: 0; margin: 0 0 2rem; padding: 0; min-width: 0; }
+    legend { padding: 0; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .hint { margin: 0 0 1rem; color: var(--muted); font-size: 0.9375rem; }
+
+    .modes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .mode { position: relative; }
+    .mode input { position: absolute; opacity: 0; }
+    .mode label {
+      display: block; cursor: pointer; padding: 0.6rem 0.9rem; border-radius: 8px;
+      border: 2px solid var(--line); background: var(--surface); font-weight: 500;
+    }
+    .mode label small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8125rem; }
+    .mode input:checked + label { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+    .mode input:focus-visible + label { outline: 3px solid var(--link); outline-offset: 2px; }
+
+    /* Appliance list */
+    .rows { display: grid; gap: 0.5rem; }
+    .row-head, .row {
+      display: grid; grid-template-columns: minmax(0, 2.4fr) 5.5rem 4.5rem 5.5rem 2.25rem;
+      gap: 0.5rem; align-items: center;
+    }
+    .row-head { font-size: 0.8125rem; color: var(--muted); font-weight: 500; padding: 0 0.25rem; }
+    .row {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem;
+    }
+    .row .lbl { display: none; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; font: inherit; color: var(--ink); background: var(--surface);
+      border: 1px solid var(--line); border-radius: 6px; padding: 0.45rem 0.5rem;
+    }
+    .row input { border-color: transparent; background: var(--paper); }
+    .row input:hover { border-color: var(--line); }
+    .remove {
+      width: 2.25rem; height: 2.25rem; border: 0; border-radius: 6px; background: transparent;
+      color: var(--muted); font-size: 1.25rem; line-height: 1; cursor: pointer;
+    }
+    .remove:hover { background: var(--warn-soft); color: var(--warn); }
+    .motor { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--muted); padding: 0 0.25rem; }
+
+    .add { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+    .add select { flex: 1 1 16rem; width: auto; }
+    button.btn {
+      font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px;
+      padding: 0.5rem 0.9rem; border: 2px solid var(--ink); background: var(--ink); color: #fff;
+    }
+    button.btn.ghost { background: transparent; color: var(--ink); }
+    button.btn:hover { background: var(--link); border-color: var(--link); color: #fff; }
+    .totals { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
+    .totals strong { color: var(--ink); }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
+    .field label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
+    .field .note { font-size: 0.8125rem; color: var(--muted); margin-top: 0.25rem; }
+    .field[hidden] { display: none; }
+
+    /* Result */
+    .result {
+      position: sticky; top: 1rem;
+      background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ink);
+      border-radius: 8px; padding: 1.25rem 1.25rem 1rem;
+    }
+    .result h2 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+    .result .for { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.875rem; }
+    .item { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+    .item:last-of-type { border-bottom: 0; }
+    .item .part { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
+    .item .size { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .item .size mark {
+      background: linear-gradient(transparent 60%, var(--sun) 60%, var(--sun) 90%, transparent 90%);
+      color: inherit;
+    }
+    .item .why { font-size: 0.875rem; color: var(--muted); }
+    .alert {
+      margin: 0.75rem 0 0; padding: 0.6rem 0.75rem; border-radius: 6px;
+      background: var(--warn-soft); color: var(--warn); font-size: 0.875rem;
+    }
+    .alert:empty { display: none; }
+    .estimate {
+      margin: 1rem 0 0; padding: 0.75rem 0.9rem; background: var(--sun-soft);
+      border-left: 5px solid var(--sun); font-size: 0.875rem;
+    }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+    details { margin-top: 1rem; font-size: 0.875rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    .working { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--muted); }
+    .working li { margin-bottom: 0.35rem; }
+    .working b { color: var(--ink); font-weight: 500; }
+    .status { min-height: 1.25rem; font-size: 0.8125rem; color: var(--muted); margin: 0.5rem 0 0; }
+
+    footer.site {
+      border-top: 1px solid var(--line); padding-top: 1.25rem; padding-bottom: 2rem;
+      color: var(--muted); font-size: 0.875rem;
+    }
+    footer.site p { margin: 0 0 0.5rem; max-width: 70ch; }
+
+    .peek { display: none; }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+      .result { position: static; scroll-margin-top: 1rem; }
+      body { padding-bottom: 4.5rem; }
+      .peek {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+        padding: 0.7rem clamp(1rem, 4vw, 2rem) calc(0.7rem + env(safe-area-inset-bottom));
+        background: var(--ink); color: #fff; font-size: 0.9375rem;
+        transition: transform 200ms ease;
+      }
+      .peek[data-hidden="true"] { transform: translateY(110%); }
+      .peek strong { font-weight: 700; }
+      .peek button {
+        font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer;
+        color: #fff; background: transparent; border: 0; padding: 0.25rem 0;
+        text-decoration: underline; text-underline-offset: 0.2em;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) { .peek { transition: none; } }
+    @media (max-width: 560px) {
+      .row-head { display: none; }
+      .row { grid-template-columns: 1fr 1fr 1fr 2.25rem; }
+      .row .name-cell { grid-column: 1 / -1; }
+      .row .lbl { display: block; font-size: 0.75rem; color: var(--muted); }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap top">
+    <span class="name">solar-sizer <span class="tag">Early preview</span></span>
+    <a href="https://github.com/omotereolamide201/solar-sizer">GitHub</a>
+  </header>
+
+  <main>
+    <div class="wrap intro">
+      <h1>What solar, inverter and battery do you need?</h1>
+      <p class="lede">List the appliances you run when the grid is off. This free calculator works out the inverter, battery, panels and charge controller, and shows every step. It's an early preview: please tell me if a result looks wrong.</p>
+    </div>
+
+    <div class="wrap layout">
+      <form id="form" novalidate>
+        <fieldset>
+          <legend>Your power situation</legend>
+          <div class="modes" role="radiogroup" aria-label="Power situation">
+            <div class="mode">
+              <input type="radio" name="mode" id="mode-backup" value="backup" checked>
+              <label for="mode-backup">Grid with outages<small>Battery covers the hours without power</small></label>
+            </div>
+            <div class="mode">
+              <input type="radio" name="mode" id="mode-offgrid" value="offgrid">
+              <label for="mode-offgrid">No grid at all<small>Solar and battery do everything</small></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your appliances</legend>
+          <p class="hint" id="hours-hint">For each appliance, enter the hours it runs <strong>while the grid is off</strong>. For fridges and freezers, count about half the outage, because the motor switches on and off.</p>
+          <div class="rows" id="rows" aria-describedby="hours-hint">
+            <div class="row-head" aria-hidden="true"><span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span></span></div>
+          </div>
+          <div class="add">
+            <label class="visually-hidden" for="preset" hidden>Add an appliance</label>
+            <select id="preset" aria-label="Choose an appliance to add">
+              <option value="">Add an appliance…</option>
+            </select>
+            <button type="button" class="btn ghost" id="add-custom">Add your own</button>
+          </div>
+          <p class="totals" id="totals"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Battery and sunshine</legend>
+          <div class="grid2">
+            <div class="field">
+              <label for="chemistry">Battery type</label>
+              <select id="chemistry">
+                <option value="lifepo4">Lithium (LiFePO4)</option>
+                <option value="leadacid">Lead-acid, AGM or gel</option>
+              </select>
+              <p class="note">Lead-acid batteries can only use about half their capacity, so you need about twice as many.</p>
+            </div>
+            <div class="field">
+              <label for="city">Where are you?</label>
+              <select id="city"></select>
+              <p class="note" id="city-note"></p>
+            </div>
+            <div class="field">
+              <label for="sun">Peak sun hours in your worst month</label>
+              <input type="number" id="sun" min="1" max="8" step="0.01" inputmode="decimal">
+              <p class="note">Filled in from your city. Change it if you know better.</p>
+            </div>
+            <div class="field">
+              <label for="panel">Panel size</label>
+              <select id="panel">
+                <option value="300">300 W</option>
+                <option value="400">400 W</option>
+                <option value="450">450 W</option>
+                <option value="550" selected>550 W</option>
+              </select>
+            </div>
+            <div class="field" id="autonomy-field" hidden>
+              <label for="autonomy">Days without sun the battery must cover</label>
+              <input type="number" id="autonomy" min="1" max="7" step="1" value="2" inputmode="numeric">
+              <p class="note">2–3 days is common for homes with no grid.</p>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="result" aria-labelledby="result-title">
+        <h2 id="result-title">What you need</h2>
+        <p class="for" id="result-for"></p>
+        <div aria-live="polite" id="result-items"></div>
+        <p class="alert" id="alerts"></p>
+        <p class="estimate"><strong>Preliminary estimate.</strong> Have a qualified installer check the design before you buy. An undersized system can overheat cables and damage batteries.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="share">Copy link to this result</button>
+          <button type="button" class="btn ghost" id="reset">Start again</button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+        <details>
+          <summary>Show the working</summary>
+          <ol class="working" id="working"></ol>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <div class="peek" id="peek" data-hidden="false">
+    <span id="peek-text"></span>
+    <button type="button" id="peek-link">See result</button>
+  </div>
+
+  <footer class="wrap site">
+    <p><strong>Does a result look wrong?</strong> Installers and solar owners: <a href="https://github.com/omotereolamide201/solar-sizer/issues/new">tell me on GitHub</a>, or reply where you found this link. The rules and defaults are drafts and will change.</p>
+    <p>Sun data: NASA Langley Research Center POWER Project, monthly averages 2001–2025. Appliance watts are typical figures; check the label on yours. Free and open source under the MIT License.</p>
+  </footer>
+
+  <script type="module">
+    import { sizeSystem } from './src/core.js';
+    import { APPLIANCES, EXAMPLE } from './src/appliances.js';
+    import { CITIES } from './src/sun-hours.js';
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n, dp = 0) => Number(n).toLocaleString('en', { maximumFractionDigits: dp, minimumFractionDigits: dp });
+
+    // ---- State -------------------------------------------------------------
+    const defaultState = () => ({
+      mode: 'backup',
+      chemistry: 'lifepo4',
+      city: 'Lagos',
+      sun: CITIES.find((c) => c.city === 'Lagos').worst,
+      panel: 550,
+      autonomy: 2,
+      items: EXAMPLE.map((a) => ({ ...a })),
+    });
+
+    let state = loadFromHash() ?? defaultState();
+
+    // ---- Set up controls ---------------------------------------------------
+    for (const a of APPLIANCES) {
+      const o = document.createElement('option');
+      o.value = a.name;
+      o.textContent = `${a.name} (${a.watts} W)`;
+      $('preset').append(o);
+    }
+
+    const countries = [...new Set(CITIES.map((c) => c.country))];
+    for (const country of countries) {
+      const g = document.createElement('optgroup');
+      g.label = country;
+      for (const c of CITIES.filter((x) => x.country === country)) {
+        const o = document.createElement('option');
+        o.value = c.city;
+        o.textContent = c.city;
+        g.append(o);
+      }
+      $('city').append(g);
+    }
+    const other = document.createElement('option');
+    other.value = '';
+    other.textContent = 'Somewhere else (enter sun hours)';
+    $('city').append(other);
+
+    // ---- Render ------------------------------------------------------------
+    function renderInputs() {
+      document.querySelector(`input[name="mode"][value="${state.mode}"]`).checked = true;
+      $('chemistry').value = state.chemistry;
+      $('city').value = state.city;
+      $('sun').value = state.sun;
+      $('panel').value = String(state.panel);
+      $('autonomy').value = state.autonomy;
+      $('autonomy-field').hidden = state.mode !== 'offgrid';
+      $('hours-hint').innerHTML = state.mode === 'offgrid'
+        ? 'For each appliance, enter the hours it runs <strong>per day</strong>. For fridges and freezers, count about half the day, because the motor switches on and off.'
+        : 'For each appliance, enter the hours it runs <strong>while the grid is off</strong>. For fridges and freezers, count about half the outage, because the motor switches on and off.';
+      const city = CITIES.find((c) => c.city === state.city);
+      $('city-note').textContent = city
+        ? `Worst month: ${city.worstMonth}, ${city.worst} sun hours (yearly average ${city.annual}).`
+        : 'Enter your own figure below.';
+      renderRows();
+    }
+
+    function renderRows() {
+      const box = $('rows');
+      box.querySelectorAll('.row').forEach((r) => r.remove());
+      state.items.forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `
+          <div class="name-cell"><span class="lbl">Appliance</span><input type="text" aria-label="Appliance ${i + 1} name" data-k="name"></div>
+          <div><span class="lbl">Watts each</span><input type="number" min="0" step="1" inputmode="decimal" aria-label="Watts each" data-k="watts"></div>
+          <div><span class="lbl">How many</span><input type="number" min="0" step="1" inputmode="numeric" aria-label="How many" data-k="qty"></div>
+          <div><span class="lbl">Hours</span><input type="number" min="0" max="24" step="0.5" inputmode="decimal" aria-label="Hours used" data-k="hours"></div>
+          <button type="button" class="remove" aria-label="Remove ${escapeAttr(item.name)}">×</button>
+          ${item.surge > 1 ? `<div class="motor">Motor: needs about ${item.surge}× its power for a moment when it starts.</div>` : ''}`;
+        row.querySelectorAll('input').forEach((input) => {
+          input.value = item[input.dataset.k];
+          input.addEventListener('input', () => {
+            const k = input.dataset.k;
+            item[k] = k === 'name' ? input.value : input.value === '' ? '' : Number(input.value);
+            update();
+          });
+        });
+        row.querySelector('.remove').addEventListener('click', () => {
+          state.items.splice(i, 1);
+          renderRows();
+          update();
+          $('preset').focus();
+        });
+        box.append(row);
+      });
+    }
+
+    function renderResult() {
+      const r = sizeSystem(state.items, {
+        mode: state.mode,
+        chemistry: state.chemistry,
+        sunHours: Number(state.sun) > 0 ? Number(state.sun) : 1,
+        panelWatts: Number(state.panel),
+        autonomyDays: Number(state.autonomy) || 1,
+      });
+      const { load, inverter, battery, array, controller } = r;
+
+      $('totals').innerHTML = load.rows.length
+        ? `<strong>${fmt(load.energyWh)} Wh</strong> ${state.mode === 'offgrid' ? 'per day' : 'during the outage'}. <strong>${fmt(load.runningW)} W</strong> if everything is on at once.`
+        : 'Add at least one appliance.';
+
+      const city = CITIES.find((c) => c.city === state.city);
+      $('result-for').textContent = `${load.rows.length} appliance types, ${fmt(load.energyWh)} Wh, ${city ? city.city : 'your location'}, ${state.chemistry === 'lifepo4' ? 'lithium' : 'lead-acid'} battery`;
+
+      if (!load.rows.length) {
+        $('result-items').innerHTML = '<p class="why">Add your appliances to see a result.</p>';
+        $('alerts').textContent = '';
+        $('working').innerHTML = '';
+        $('peek-text').textContent = 'Add appliances to see a result';
+        return r;
+      }
+
+      const b = battery.build;
+      const batteryText = b.series > 1
+        ? `${b.count} × ${b.unit} (${b.series} in series × ${b.parallel} in parallel)`
+        : `${b.count} × ${b.unit}`;
+
+      $('result-items').innerHTML = `
+        <div class="item"><div class="part">Inverter</div>
+          <div class="size">${inverter.tooLarge ? 'Over 15 kVA' : `<mark>${inverter.kva} kVA</mark>, ${inverter.volts} V`}</div>
+          <div class="why">${fmt(load.runningW)} W of loads plus margin${load.largestMotor ? `; ${fmt(inverter.surgeNeededW)} W when the ${escapeHtml(load.largestMotor)} starts` : ''}</div></div>
+        <div class="item"><div class="part">Battery</div>
+          <div class="size"><mark>${fmt(b.kWh, 2)} kWh</mark></div>
+          <div class="why">${batteryText}. ${fmt(battery.neededWh)} Wh needed.</div></div>
+        <div class="item"><div class="part">Solar panels</div>
+          <div class="size"><mark>${array.panels} × ${array.panelWatts} W</mark></div>
+          <div class="why">${fmt(array.totalW)} W, enough to refill the battery from sun alone in your worst month</div></div>
+        <div class="item"><div class="part">Charge controller</div>
+          <div class="size">${controller.multiple ? 'More than 150 A' : `<mark>${controller.amps} A</mark> MPPT`}</div>
+          <div class="why">Or a hybrid inverter with at least ${fmt(controller.neededA)} A of solar charging</div></div>`;
+
+      const alerts = [];
+      if (inverter.tooLarge) alerts.push('This load is bigger than common home inverters. Talk to an installer about a larger or split system.');
+      if (inverter.surgeLimited) alerts.push(`The ${load.largestMotor} start-up current needs a bigger inverter than the running load alone.`);
+      if (controller.multiple) alerts.push('This array needs more than one charge controller, or a higher system voltage.');
+      if (state.chemistry === 'leadacid' && battery.build.count > 8) alerts.push('That is a lot of lead-acid batteries. Lithium may cost less over its life and take far less space.');
+      $('alerts').textContent = alerts.join(' ');
+
+      $('peek-text').innerHTML = `<strong>${inverter.tooLarge ? 'Over 15 kVA' : inverter.kva + ' kVA'}</strong>, <strong>${fmt(b.kWh, 2)} kWh</strong> battery, <strong>${array.panels} panels</strong>`;
+
+      const a = r.assumptions;
+      $('working').innerHTML = [
+        `<b>Energy:</b> ${load.rows.map((x) => `${escapeHtml(x.name)} ${x.watts} W × ${x.qty} × ${x.hours} h`).join(' + ')} = ${fmt(load.energyWh)} Wh.`,
+        `<b>Inverter:</b> ${fmt(load.runningW)} W × ${a.margin} margin = ${fmt(inverter.continuousNeededW)} W continuous. Start-up need ${fmt(inverter.surgeNeededW)} W; inverters are assumed to handle ${a.surgeCapacity}× their rating for a moment. ${inverter.tooLarge ? '' : `${inverter.kva} kVA × ${a.powerFactor} power factor = ${fmt(inverter.watts)} W.`}`,
+        `<b>System voltage:</b> ${inverter.volts} V, from the larger of inverter and panel power (up to 1,000 W: 12 V; up to 3,000 W: 24 V; above: 48 V).`,
+        `<b>Battery:</b> ${fmt(load.energyWh)} Wh${battery.days > 1 ? ` × ${battery.days} days` : ''} ÷ (${Math.round(a.dod * 100)}% usable × ${Math.round(a.efficiency * 100)}% efficiency) = ${fmt(battery.neededWh)} Wh, or ${fmt(battery.neededAh)} Ah at ${inverter.volts} V.`,
+        `<b>Panels:</b> ${fmt(load.energyWh)} Wh ÷ (${a.sunHours} sun hours × ${a.performanceRatio} for heat, dust and wiring losses) = ${fmt(array.neededW)} W, rounded up to ${array.panels} × ${array.panelWatts} W.`,
+        `<b>Charge controller:</b> ${fmt(array.totalW)} W ÷ ${inverter.volts} V × ${a.margin} = ${fmt(controller.neededA)} A.`,
+      ].map((t) => `<li>${t}</li>`).join('');
+      return r;
+    }
+
+    function update() {
+      renderResult();
+      history.replaceState(null, '', `#${encodeState()}`);
+    }
+
+    // ---- Events ------------------------------------------------------------
+    document.querySelectorAll('input[name="mode"]').forEach((el) =>
+      el.addEventListener('change', () => { state.mode = el.value; renderInputs(); update(); }));
+    $('chemistry').addEventListener('change', (e) => { state.chemistry = e.target.value; update(); });
+    $('panel').addEventListener('change', (e) => { state.panel = Number(e.target.value); update(); });
+    $('autonomy').addEventListener('input', (e) => { state.autonomy = Number(e.target.value) || 1; update(); });
+    $('sun').addEventListener('input', (e) => { state.sun = e.target.value === '' ? '' : Number(e.target.value); update(); });
+    $('city').addEventListener('change', (e) => {
+      state.city = e.target.value;
+      const c = CITIES.find((x) => x.city === state.city);
+      if (c) state.sun = c.worst;
+      renderInputs();
+      update();
+      if (!c) $('sun').focus();
+    });
+    $('preset').addEventListener('change', (e) => {
+      const p = APPLIANCES.find((a) => a.name === e.target.value);
+      if (!p) return;
+      state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: p.hours, surge: p.surge });
+      e.target.value = '';
+      renderRows();
+      update();
+      $('rows').querySelector('.row:last-child input[data-k="hours"]').focus();
+    });
+    $('add-custom').addEventListener('click', () => {
+      state.items.push({ name: '', watts: '', qty: 1, hours: '', surge: 1 });
+      renderRows();
+      update();
+      $('rows').querySelector('.row:last-child input[data-k="name"]').focus();
+    });
+    $('reset').addEventListener('click', () => {
+      state = defaultState();
+      renderInputs();
+      update();
+      $('status').textContent = 'Back to the example home.';
+    });
+    $('share').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        $('status').textContent = 'Link copied. Anyone who opens it sees this same result.';
+      } catch {
+        $('status').textContent = 'Copy the address from your browser bar to share this result.';
+      }
+    });
+
+    // ---- Share links: state lives in the URL hash, never sent to a server ---
+    function encodeState() {
+      const compact = {
+        m: state.mode === 'offgrid' ? 'o' : 'b',
+        c: state.chemistry === 'leadacid' ? 'l' : 'f',
+        y: state.city, s: state.sun, p: state.panel, d: state.autonomy,
+        i: state.items.map((a) => [a.name, a.watts, a.qty, a.hours, a.surge]),
+      };
+      return encodeURIComponent(JSON.stringify(compact));
+    }
+
+    function loadFromHash() {
+      if (location.hash.length < 2) return null;
+      try {
+        const c = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+        if (!Array.isArray(c.i)) return null;
+        return {
+          mode: c.m === 'o' ? 'offgrid' : 'backup',
+          chemistry: c.c === 'l' ? 'leadacid' : 'lifepo4',
+          city: typeof c.y === 'string' ? c.y : '',
+          sun: Number(c.s) || 4,
+          panel: [300, 400, 450, 550].includes(Number(c.p)) ? Number(c.p) : 550,
+          autonomy: Number(c.d) || 2,
+          items: c.i.slice(0, 60).map(([name, watts, qty, hours, surge]) => ({
+            name: String(name ?? '').slice(0, 60), watts: Number(watts) || 0, qty: Number(qty) || 0,
+            hours: Number(hours) || 0, surge: Number(surge) || 1,
+          })),
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    // A shared link pasted into an open tab changes only the hash; load it.
+    // (replaceState in update() does not fire hashchange.)
+    window.addEventListener('hashchange', () => {
+      const next = loadFromHash();
+      if (!next) return;
+      state = next;
+      renderInputs();
+      update();
+    });
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+    const escapeAttr = escapeHtml;
+
+    $('peek-link').addEventListener('click', () => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelector('.result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      $('result-title').setAttribute('tabindex', '-1');
+      $('result-title').focus({ preventScroll: true });
+    });
+
+    new IntersectionObserver(([e]) => { $('peek').dataset.hidden = String(e.isIntersecting); })
+      .observe(document.querySelector('.result'));
+
+    renderInputs();
+    update();
+  </script>
+</body>
+</html>
