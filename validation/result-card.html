@@ -25,7 +25,7 @@
   h1 { margin: 20px 0 0; font-size: 68px; line-height: 76px; font-weight: 500; letter-spacing: -0.02em; }
 
   .sun { margin-top: 24px; }
-  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 76px; }
+  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 124px; }
   .col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 8px; height: 100%; }
   .bar { width: 100%; flex: none; border-radius: 6px 6px 3px 3px; background: #dcdad5; }
   .bar.on { background: var(--sun); }
@@ -40,16 +40,16 @@
   .step .n { font: 400 20px/28px var(--mono); color: var(--sun-ink); }
   .step .s { margin-top: 4px; font-size: 20px; line-height: 28px; color: var(--text-2); }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
-  .tile { position: relative; padding: 12px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
+  .tile { position: relative; padding: 10px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
   .tile.in { border-color: var(--sun); }
   .tile .nm { font-size: 20px; line-height: 26px; padding-right: 44px; }
   .tile .w { font: 17px/22px var(--mono); color: var(--muted); }
-  .tile .q { position: absolute; top: 12px; right: 16px; font: 500 18px/26px var(--mono); color: var(--sun-ink); }
+  .tile .q { position: absolute; top: 10px; right: 16px; font: 500 18px/26px var(--mono); color: var(--sun-ink); }
   .tile.total { background: none; border-style: dashed; }
   .tile.total .nm { font: 500 24px/26px var(--mono); }
 
   .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-  .choice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
+  .choice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 10px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
   .choice .ic { grid-row: 1 / 4; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: #f0efec; color: var(--text-2); }
   .choice .l { font-size: 17px; line-height: 22px; color: var(--muted); }
   .choice .v { font-size: 20px; line-height: 26px; font-weight: 500; white-space: nowrap; }
@@ -136,7 +136,7 @@
     <div class="spec">
       <div class="part"><svg class="i"><use href="#sun"/></svg>Solar panels</div>
       <div class="fig">3 × 550 W</div>
-      <div class="why">1,650 W, enough to refill the battery each day from July sun</div>
+      <div class="why">1,650 W, refills the battery from July sun</div>
       <div class="kit"><span class="pv"></span><span class="pv"></span><span class="pv"></span></div>
     </div>
     <div class="spec">
@@ -154,7 +154,7 @@
   const months = [4.92, 4.79, 4.98, 5.03, 4.68, 3.95, 3.82, 4.11, 4.2, 4.65, 5.02, 4.96];
   const peak = Math.max(...months) * 1.1;
   document.getElementById('chart').innerHTML = months.map((v, i) =>
-    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 44)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
+    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 92)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
 </script>
 </body>
 </html>
