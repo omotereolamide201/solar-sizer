@@ -14,7 +14,7 @@ solar-sizer is a free, open-source calculator that starts from your appliance li
 
 ## What it does
 
-You search for your town (anywhere in the world) or use your location, then list your appliances, how many of each, and how long each runs while the grid is off, and pick your battery type. It tells you, in the sizes shops sell:
+You search for your town (anywhere in the world) or use your location, then list your appliances, how many of each, and how long each runs while the grid is off. You can also change the battery type, panel size and the sun figure it sizes for, and each choice shows what it would do to the system before you pick it. It tells you, in the sizes shops sell:
 
 - **Inverter**: size in kVA and system voltage (12, 24 or 48 V), checked against the start-up surge of fridges, freezers, pumps and air conditioners
 - **Battery bank**: total kWh and Ah, and how to make it from common units (for example 1 × 25.6 V 200 Ah)
