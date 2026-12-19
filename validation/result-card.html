@@ -29,6 +29,8 @@
   .col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 8px; height: 100%; }
   .bar { width: 100%; flex: none; border-radius: 6px 6px 3px 3px; background: #dcdad5; }
   .bar.on { background: var(--sun); }
+  .bar { display: flex; justify-content: center; padding-top: 8px; font: 15px/18px var(--mono); color: var(--text-2); }
+  .bar.on { color: #1c1b19; font-weight: 500; }
   .m { font: 20px/24px var(--mono); color: var(--muted); }
   .m.on { color: var(--sun-ink); }
   .cap .mark { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); margin-right: 10px; vertical-align: 1px; }
@@ -154,7 +156,7 @@
   const months = [4.92, 4.79, 4.98, 5.03, 4.68, 3.95, 3.82, 4.11, 4.2, 4.65, 5.02, 4.96];
   const peak = Math.max(...months) * 1.1;
   document.getElementById('chart').innerHTML = months.map((v, i) =>
-    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 92)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
+    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 92)}px">${v.toFixed(2)}</div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
 </script>
 </body>
 </html>
