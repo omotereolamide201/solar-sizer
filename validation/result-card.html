@@ -22,10 +22,10 @@
   .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text); font-size: 28px; }
   .brand::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); }
 
-  h1 { margin: 28px 0 0; font-size: 68px; line-height: 76px; font-weight: 500; letter-spacing: -0.02em; }
+  h1 { margin: 20px 0 0; font-size: 68px; line-height: 76px; font-weight: 500; letter-spacing: -0.02em; }
 
-  .sun { margin-top: 28px; }
-  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 100px; }
+  .sun { margin-top: 24px; }
+  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 76px; }
   .col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 8px; height: 100%; }
   .bar { width: 100%; flex: none; border-radius: 6px 6px 3px 3px; background: #dcdad5; }
   .bar.on { background: var(--sun); }
@@ -34,12 +34,12 @@
   .cap .mark { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); margin-right: 10px; vertical-align: 1px; }
   .cap { display: flex; justify-content: space-between; margin-top: 10px; font-size: 20px; color: var(--muted); }
 
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 24px; }
   .step { padding-top: 14px; border-top: 2px solid var(--text); }
   .step .t { display: flex; align-items: baseline; gap: 10px; font-size: 22px; line-height: 28px; font-weight: 500; }
   .step .n { font: 400 20px/28px var(--mono); color: var(--sun-ink); }
   .step .s { margin-top: 4px; font-size: 20px; line-height: 28px; color: var(--text-2); }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 28px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
   .tile { position: relative; padding: 12px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
   .tile.in { border-color: var(--sun); }
   .tile .nm { font-size: 20px; line-height: 26px; padding-right: 44px; }
@@ -48,21 +48,30 @@
   .tile.total { background: none; border-style: dashed; }
   .tile.total .nm { font: 500 24px/26px var(--mono); }
 
-  .sheet { margin-top: 28px; flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 8px 40px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
-  .spec { padding: 20px 0; border-top: 1px solid var(--line); }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .choice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 12px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
+  .choice .ic { grid-row: 1 / 4; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: #f0efec; color: var(--text-2); }
+  .choice .l { font-size: 17px; line-height: 22px; color: var(--muted); }
+  .choice .v { font-size: 20px; line-height: 26px; font-weight: 500; white-space: nowrap; }
+  .choice .sub { font: 16px/22px var(--mono); color: var(--text-2); white-space: nowrap; }
+  .pv-mini { width: 18px; height: 28px; border-radius: 2px; background-color: var(--panel);
+    background-image: linear-gradient(var(--panel-line) 1px, transparent 1px), linear-gradient(90deg, var(--panel-line) 1px, transparent 1px);
+    background-size: 6px 6px; background-position: -1px -1px; }
+  .sheet { margin-top: 20px; flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 8px 40px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
+  .spec { padding: 16px 0; border-top: 1px solid var(--line); }
   .spec:nth-child(-n+2) { border-top: 0; }
   .part { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; color: var(--muted); }
   .fig { margin-top: 6px; font: 500 48px/56px var(--mono); letter-spacing: -0.01em; }
   .fig small { margin-left: 8px; font-size: 28px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
   .why { margin-top: 6px; font-size: 21px; line-height: 30px; color: var(--text-2); }
-  .kit { display: flex; gap: 8px; margin-top: 16px; align-items: end; }
+  .kit { display: flex; gap: 8px; margin-top: 12px; align-items: end; }
   .pv { width: 30px; height: 50px; border-radius: 3px; background-color: var(--panel);
     background-image: linear-gradient(var(--panel-line) 1px, transparent 1px), linear-gradient(90deg, var(--panel-line) 1px, transparent 1px);
     background-size: 10px 10px; background-position: -1px -1px; box-shadow: inset 0 0 0 1px #9aa3b2; }
   .bat { position: relative; width: 52px; height: 34px; border-radius: 5px; background: #e7e6e2; box-shadow: inset 0 0 0 1.5px #a9a6a0; }
   .bat::after { content: ""; position: absolute; right: -5px; top: 11px; width: 5px; height: 12px; border-radius: 0 2px 2px 0; background: #a9a6a0; }
 
-  .note { display: flex; gap: 12px; margin: 24px 0 0; font-size: 22px; line-height: 32px; color: var(--text-2); }
+  .note { display: flex; gap: 12px; margin: 20px 0 0; font-size: 22px; line-height: 32px; color: var(--text-2); }
   .note svg.i { margin-top: 3px; color: var(--muted); }
   .note b { font-weight: 500; color: var(--text); }
   .foot { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; color: var(--text-2); }
@@ -106,6 +115,12 @@
     <div class="tile total"><div class="nm">3,935 Wh</div><div class="w">during the outage</div></div>
   </div>
 
+  <div class="choices">
+    <div class="choice"><span class="ic"><svg class="i"><use href="#battery"/></svg></span><span class="l">Battery type</span><span class="v">Lithium (LiFePO4)</span><span class="sub">90% usable</span></div>
+    <div class="choice"><span class="ic"><span class="pv-mini"></span></span><span class="l">Panel size</span><span class="v">550 W panels</span><span class="sub">3 needed, 1,650 W</span></div>
+    <div class="choice"><span class="ic"><svg class="i"><use href="#sun"/></svg></span><span class="l">Sized for</span><span class="v">The darkest month</span><span class="sub">July, 3.82 h a day</span></div>
+  </div>
+
   <div class="sheet">
     <div class="spec">
       <div class="part"><svg class="i"><use href="#zap"/></svg>Inverter</div>
@@ -115,7 +130,7 @@
     <div class="spec">
       <div class="part"><svg class="i"><use href="#battery"/></svg>Battery</div>
       <div class="fig">5.12 kWh</div>
-      <div class="why">1 × 25.6 V 200 Ah lithium. Needs 4,602 Wh</div>
+      <div class="why">1 × 25.6 V 200 Ah lithium for 4,602 Wh</div>
       <div class="kit"><span class="bat"></span></div>
     </div>
     <div class="spec">
@@ -139,7 +154,7 @@
   const months = [4.92, 4.79, 4.98, 5.03, 4.68, 3.95, 3.82, 4.11, 4.2, 4.65, 5.02, 4.96];
   const peak = Math.max(...months) * 1.1;
   document.getElementById('chart').innerHTML = months.map((v, i) =>
-    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 68)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
+    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 44)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
 </script>
 </body>
 </html>
