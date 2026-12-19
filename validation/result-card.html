@@ -3,121 +3,119 @@
 <head>
 <meta charset="utf-8">
 <title>solar-sizer example result</title>
+<!-- Rendered to result-card.png at 1080 × 1350 for posts. Same type, colours and drawings as the calculator page. -->
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
   :root {
-    --ink: #13233a;
-    --muted: #55657a;
-    --line: #d8dee6;
-    --sun: #f2a900;
-    --sun-soft: #fff4d6;
-    --paper: #f6f8fa;
+    --bg: #f6f6f4; --card: #fff; --line: rgba(28, 27, 25, 0.1);
+    --text: #1c1b19; --text-2: #55534e; --muted: #73706a;
+    --sun: #e9a100; --sun-ink: #8a5a00; --panel: #24334f; --panel-line: #33456a;
+    --sans: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body {
-    width: 1080px;
-    height: 1350px;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: "Schibsted Grotesk", system-ui, sans-serif;
-  }
-  .card {
-    height: 100%;
-    padding: 72px 80px 64px;
-    display: flex;
-    flex-direction: column;
-  }
-  .head { border-bottom: 3px solid var(--ink); padding-bottom: 32px; }
-  .home { margin: 0; font-size: 30px; color: var(--muted); font-weight: 500; }
-  h1 {
-    margin: 10px 0 0;
-    font-size: 64px;
-    line-height: 1.05;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-  .inputs {
-    margin: 22px 0 0;
-    font-size: 26px;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .rows { margin-top: 12px; flex: 1; }
-  .row {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 24px;
-    padding: 30px 0;
-    border-bottom: 1px solid var(--line);
-    align-items: baseline;
-  }
-  .part { font-size: 30px; font-weight: 700; }
-  .size {
-    font-size: 52px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-  }
-  .size mark {
-    background: linear-gradient(transparent 62%, var(--sun) 62%, var(--sun) 92%, transparent 92%);
-    color: inherit;
-  }
-  .why { margin-top: 8px; font-size: 24px; color: var(--muted); }
-  .foot {
-    margin-top: 32px;
-    padding: 26px 30px;
-    background: var(--sun-soft);
-    border-left: 8px solid var(--sun);
-    font-size: 25px;
-    line-height: 1.4;
-  }
-  .foot strong { font-weight: 700; }
-  .brand {
-    margin-top: 28px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 24px;
-    color: var(--muted);
-  }
-  .brand b { color: var(--ink); font-weight: 800; }
+  body { width: 1080px; height: 1350px; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .page { height: 100%; padding: 56px 72px 48px; display: flex; flex-direction: column; }
+  svg.i { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 24px; color: var(--text-2); }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text); font-size: 28px; }
+  .brand::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); }
+
+  h1 { margin: 32px 0 0; font-size: 68px; line-height: 76px; font-weight: 500; letter-spacing: -0.02em; }
+  .for { margin: 12px 0 0; font-size: 28px; line-height: 40px; color: var(--text-2); }
+  .for .mark { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); margin-right: 10px; vertical-align: 2px; }
+
+  .sun { margin-top: 32px; }
+  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 120px; }
+  .col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 8px; height: 100%; }
+  .bar { width: 100%; flex: none; border-radius: 6px 6px 3px 3px; background: #dcdad5; }
+  .bar.on { background: var(--sun); }
+  .m { font: 20px/24px var(--mono); color: var(--muted); }
+  .m.on { color: var(--sun-ink); }
+  .cap { display: flex; justify-content: space-between; margin-top: 10px; font-size: 20px; color: var(--muted); }
+
+  .runs { margin: 24px 0 0; font-size: 24px; line-height: 34px; color: var(--text-2); }
+  .runs b { font: 500 24px/34px var(--mono); color: var(--text); white-space: nowrap; }
+
+  .sheet { margin-top: 24px; flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 8px 40px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
+  .spec { padding: 22px 0; border-top: 1px solid var(--line); }
+  .spec:nth-child(-n+2) { border-top: 0; }
+  .part { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; color: var(--muted); }
+  .fig { margin-top: 8px; font: 500 52px/60px var(--mono); letter-spacing: -0.01em; }
+  .fig small { margin-left: 8px; font-size: 28px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
+  .why { margin-top: 6px; font-size: 21px; line-height: 30px; color: var(--text-2); }
+  .kit { display: flex; gap: 8px; margin-top: 16px; align-items: end; }
+  .pv { width: 30px; height: 50px; border-radius: 3px; background-color: var(--panel);
+    background-image: linear-gradient(var(--panel-line) 1px, transparent 1px), linear-gradient(90deg, var(--panel-line) 1px, transparent 1px);
+    background-size: 10px 10px; background-position: -1px -1px; box-shadow: inset 0 0 0 1px #9aa3b2; }
+  .bat { position: relative; width: 52px; height: 34px; border-radius: 5px; background: #e7e6e2; box-shadow: inset 0 0 0 1.5px #a9a6a0; }
+  .bat::after { content: ""; position: absolute; right: -5px; top: 11px; width: 5px; height: 12px; border-radius: 0 2px 2px 0; background: #a9a6a0; }
+
+  .note { display: flex; gap: 12px; margin: 24px 0 0; font-size: 22px; line-height: 32px; color: var(--text-2); }
+  .note svg.i { margin-top: 3px; color: var(--muted); }
+  .note b { font-weight: 500; color: var(--text); }
+  .foot { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; color: var(--text-2); }
+  .url { font: 500 22px/28px var(--mono); color: var(--text); }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="head">
-    <p class="home">Example: Lagos flat, 12-hour night outage</p>
-    <h1>What this home needs</h1>
-    <p class="inputs">6 bulbs, 3 fans, TV and decoder, chest freezer, router, laptop, 4 phones.<br>
-    3,935 Wh used during the outage. LiFePO4 battery. 3.82 sun hours (July).</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="battery" viewBox="0 0 24 24"><rect width="16" height="10" x="2" y="7" rx="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+
+<div class="page">
+  <div class="top"><span class="brand">solar-sizer</span><span>Example result</span></div>
+
+  <h1>What this home needs</h1>
+  <p class="for">A flat in Lagos with a 12-hour night outage<br><span class="mark"></span>Sized for July sun, 3.82 hours, the darkest month</p>
+
+  <!-- NASA POWER monthly peak sun hours for Lagos, Jan to Dec -->
+  <div class="sun">
+    <div class="chart" id="chart"></div>
+    <div class="cap"><span>Peak sun hours a day, by month</span><span>NASA POWER</span></div>
   </div>
 
-  <div class="rows">
-    <div class="row">
-      <div class="part">Inverter</div>
-      <div><div class="size"><mark>1.5 kVA</mark>, 24 V</div>
-        <div class="why">670 W of loads plus margin; freezer start 970 W</div></div>
+  <p class="runs">6 bulbs, 3 fans, TV and TV box, chest freezer, Wi-Fi router, laptop and 4 phones: <b>3,935 Wh</b> during the outage</p>
+
+  <div class="sheet">
+    <div class="spec">
+      <div class="part"><svg class="i"><use href="#zap"/></svg>Inverter</div>
+      <div class="fig">1.5 kVA<small>24 V</small></div>
+      <div class="why">1,200 W continuous. Loads of 670 W plus a 25% margin; 970 W while the freezer starts</div>
     </div>
-    <div class="row">
-      <div class="part">Battery</div>
-      <div><div class="size"><mark>5.12 kWh</mark></div>
-        <div class="why">1 × 25.6 V 200 Ah LiFePO4 (4,602 Wh needed)</div></div>
+    <div class="spec">
+      <div class="part"><svg class="i"><use href="#battery"/></svg>Battery</div>
+      <div class="fig">5.12 kWh</div>
+      <div class="why">1 × 25.6 V 200 Ah lithium. Needs 4,602 Wh</div>
+      <div class="kit"><span class="bat"></span></div>
     </div>
-    <div class="row">
-      <div class="part">Solar panels</div>
-      <div><div class="size"><mark>3 × 550 W</mark></div>
-        <div class="why">1,650 W: refills the battery from sun alone</div></div>
+    <div class="spec">
+      <div class="part"><svg class="i"><use href="#sun"/></svg>Solar panels</div>
+      <div class="fig">3 × 550 W</div>
+      <div class="why">1,650 W, enough to refill the battery each day from July sun</div>
+      <div class="kit"><span class="pv"></span><span class="pv"></span><span class="pv"></span></div>
     </div>
-    <div class="row">
-      <div class="part">Charge controller</div>
-      <div><div class="size"><mark>100 A</mark> MPPT</div>
-        <div class="why">Or a hybrid inverter with 86 A+ solar charging</div></div>
+    <div class="spec">
+      <div class="part"><svg class="i"><use href="#gauge"/></svg>Charge controller</div>
+      <div class="fig">100 A<small>MPPT</small></div>
+      <div class="why">Or a hybrid inverter with at least 86 A of solar charging</div>
     </div>
   </div>
 
-  <div class="foot"><strong>Preliminary estimate.</strong> Have a qualified installer check the design before you buy.</div>
-  <div class="brand"><span><b>solar-sizer</b>, a free open-source calculator (in planning)</span><span>Do these numbers match what you'd install?</span></div>
+  <p class="note"><svg class="i"><use href="#info"/></svg><span><b>Preliminary estimate.</b> Have a qualified installer check the design before you buy. Do these numbers match what you would install?</span></p>
+  <div class="foot"><span>Free and open source. Try your own home</span><span class="url">omotereolamide201.github.io/solar-sizer</span></div>
 </div>
+
+<script>
+  const months = [4.92, 4.79, 4.98, 5.03, 4.68, 3.95, 3.82, 4.11, 4.2, 4.65, 5.02, 4.96];
+  const peak = Math.max(...months) * 1.1;
+  document.getElementById('chart').innerHTML = months.map((v, i) =>
+    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 88)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
+</script>
 </body>
 </html>
