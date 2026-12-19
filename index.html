@@ -94,6 +94,34 @@
     .page h2, .face h2 { margin: 0 0 16px; font-size: 18px; line-height: 24px; font-weight: 500; }
     .page h2:focus, .face h2:focus { outline: none; }
     .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+
+    /* Each question: the question, one line of help, then the answer */
+    .q { padding: 20px 0; border-top: 1px solid var(--line); }
+    .q:first-child { padding-top: 0; border-top: 0; }
+    .q.q-intro { padding-bottom: 16px; }
+    .q.q-tight { padding-bottom: 12px; flex: none; }
+    .q[hidden] { display: none; }
+    .page .q-title { display: block; margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); }
+    .q-title + .seg, .q-title + .narrow, .q-title + .with-unit { margin-top: 8px; }
+    .q-help { margin: 0 0 12px; font-size: 14px; line-height: 20px; color: var(--text-2); max-width: 62ch; }
+    .q-help:empty { display: none; }
+    .q-after { margin: 8px 0 0; }
+    .q .q-after.q-help { margin-bottom: 0; }
+    .q-pair { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
+    @media (max-width: 640px) { .q-pair { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+    .with-unit { display: flex; align-items: center; gap: 8px; }
+    .with-unit[hidden] { display: none; }
+    .with-unit input[type="number"] { width: 112px; }
+    .with-unit span { font-size: 14px; color: var(--text-2); }
+    select.narrow { max-width: 200px; display: block; }
+
+    /* The sun at the chosen place */
+    .sunbox { padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+    .sunbox-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .sunbox .src { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .sunbox .chart { margin-top: 8px; }
+    .sunbox .warn { margin-top: 12px; }
+    p.chart-cap { margin: 8px 0 0; }
     .stack { display: grid; gap: 24px; max-width: 520px; }
 
     .deck-nav { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--line); }
@@ -155,7 +183,6 @@
     .listbox li small { color: var(--muted); font-size: 13px; }
     .listbox .note { cursor: default; color: var(--muted); font-size: 13px; }
 
-    .place { margin-top: 20px; }
     .place-name { font-weight: 500; }
     .place-name small { font-weight: 400; color: var(--text-2); font-size: 14px; }
     .place-state { margin: 4px 0 0; font-size: 14px; color: var(--text-2); }
@@ -177,14 +204,8 @@
     .chart.dim .bar { background: #e9e8e4; }
     .chart-cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
 
-    .basis { margin-top: 20px; display: grid; gap: 8px; }
-    .basis .seg { justify-self: start; }
-    .basis p { margin: 0; font-size: 14px; color: var(--text-2); }
     .warn { margin: 12px 0 0; padding: 12px; border-radius: 8px; background: var(--neg-soft); color: var(--neg); font-size: 14px; line-height: 20px; }
     .warn:empty, .warn[hidden] { display: none; }
-    .manual { margin-top: 16px; font-size: 14px; }
-    .manual summary { cursor: pointer; color: var(--text-2); width: max-content; }
-    .manual .row { display: flex; gap: 8px; align-items: end; margin-top: 12px; max-width: 360px; }
 
     /* Appliance list */
     .grid-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 68px 76px 80px 32px; gap: 8px; align-items: center; }
@@ -213,7 +234,6 @@
     .empty { padding: 24px 0; color: var(--text-2); font-size: 14px; border-top: 1px solid var(--line); }
 
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-    #outage-field, #autonomy-field { max-width: 320px; }
     .field .note { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
     .field[hidden] { display: none; }
 
@@ -266,11 +286,10 @@
       .intro { padding-top: 0; padding-bottom: 12px; }
       h1 { font-size: 22px; line-height: 28px; }
       .chart { height: 96px; margin-top: 8px; }
-      .place { margin-top: 12px; }
-      .basis { margin-top: 12px; }
       .face { padding: 16px 20px; }
+      .q { padding: 16px 0; }
+      .q.q-intro { padding-bottom: 12px; }
       .page { padding: 16px 24px; }
-      .manual { margin-top: 12px; }
       .spec { padding: 12px 0; }
     }
 
@@ -289,15 +308,15 @@
       .page.fill { overflow: visible; }
       .page.fill .rows { overflow: visible; }
       .result { order: 3; overflow: visible; }
-      .layout:not([data-step="4"]) .result { display: none; }
+      .layout:not([data-step="5"]) .result { display: none; }
       .deck-nav {
         order: 4; position: sticky; bottom: 0; z-index: 20; margin: 0 calc(-1 * var(--pad));
         padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: var(--card);
       }
       .pos { display: none; }
-      .peek-text { display: inline; color: var(--text-2); }
-      .layout[data-step="4"] .peek-text { display: none; }
-      .layout[data-step="4"] .pos { display: inline; }
+      .peek-text { display: block; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .layout[data-step="5"] .peek-text { display: none; }
+      .layout[data-step="5"] .pos { display: inline; }
       footer.site { padding: 16px 0 24px; }
     }
     @media (max-width: 640px) {
@@ -305,6 +324,8 @@
       h1 { font-size: 26px; line-height: 32px; }
       .intro { padding-top: 8px; padding-bottom: 16px; }
       .tab .t { font-size: 13px; gap: 4px; }
+      .tab:not([aria-selected="true"]) .tl { display: none; }
+      .tab { padding: 12px 4px; }
       .page, .face { padding: 20px 16px; }
       .specs { grid-template-columns: 1fr; }
       .list-head { display: none; }
@@ -346,114 +367,78 @@
   <main>
     <div class="wrap intro">
       <h1>Size solar, inverter and battery for any home</h1>
-      <p>Three short steps. The result updates as you go and shows every step of the working, so an installer can check it.</p>
+      <p>Four short steps. The result updates as you go and shows every step of the working, so an installer can check it.</p>
     </div>
 
     <div class="wrap layout" id="layout" data-step="1">
       <section class="deck" aria-label="Your home">
         <div class="tabs" role="tablist" aria-label="Steps">
-          <button type="button" class="tab" role="tab" id="tab-1" aria-controls="page-1"><span class="t"><span class="n">1</span>Place</span><span class="sum" id="sum-1"></span></button>
-          <button type="button" class="tab" role="tab" id="tab-2" aria-controls="page-2"><span class="t"><span class="n">2</span>Power</span><span class="sum" id="sum-2"></span></button>
-          <button type="button" class="tab" role="tab" id="tab-3" aria-controls="page-3"><span class="t"><span class="n">3</span>Appliances</span><span class="sum" id="sum-3"></span></button>
-          <button type="button" class="tab tab-result" role="tab" id="tab-4" aria-controls="result"><span class="t"><span class="n">4</span>Result</span></button>
+          <button type="button" class="tab" role="tab" id="tab-1" aria-controls="page-1"><span class="t"><span class="n">1</span><span class="tl">Place</span></span><span class="sum" id="sum-1"></span></button>
+          <button type="button" class="tab" role="tab" id="tab-2" aria-controls="page-2"><span class="t"><span class="n">2</span><span class="tl">Power</span></span><span class="sum" id="sum-2"></span></button>
+          <button type="button" class="tab" role="tab" id="tab-3" aria-controls="page-3"><span class="t"><span class="n">3</span><span class="tl">Appliances</span></span><span class="sum" id="sum-3"></span></button>
+          <button type="button" class="tab" role="tab" id="tab-4" aria-controls="page-4"><span class="t"><span class="n">4</span><span class="tl">Equipment</span></span><span class="sum" id="sum-4"></span></button>
+          <button type="button" class="tab tab-result" role="tab" id="tab-5" aria-controls="result"><span class="t"><span class="n">5</span><span class="tl">Result</span></span></button>
         </div>
 
         <div class="pages">
           <section class="page" id="page-1" role="tabpanel" aria-labelledby="tab-1">
-            <h2 tabindex="-1">Where is the home</h2>
-            <div class="place-row">
-              <div class="combo">
-                <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-                <label class="sr" for="place-input">Town or city</label>
-                <input id="place-input" type="search" placeholder="Town or city" autocomplete="off" spellcheck="false"
-                  role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list">
-                <ul class="listbox" id="place-list" role="listbox" aria-label="Places" hidden></ul>
+            <div class="q">
+              <h2 class="q-title" tabindex="-1" id="q-place">Where is the home?</h2>
+              <p class="q-help">Search for the town, or use your location. Sun data comes from NASA for that exact spot.</p>
+              <div class="place-row">
+                <div class="combo">
+                  <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+                  <input id="place-input" type="search" placeholder="Town or city" autocomplete="off" spellcheck="false" aria-labelledby="q-place"
+                    role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list">
+                  <ul class="listbox" id="place-list" role="listbox" aria-label="Places" hidden></ul>
+                </div>
+                <button type="button" class="btn" id="locate"><svg class="i" aria-hidden="true"><use href="#i-locate"/></svg>Use my location</button>
               </div>
-              <button type="button" class="btn" id="locate"><svg class="i" aria-hidden="true"><use href="#i-locate"/></svg>Use my location</button>
             </div>
 
-            <div class="place" id="place">
-              <div class="place-name" id="place-name"></div>
+            <div class="sunbox" id="place">
+              <div class="sunbox-head">
+                <div class="place-name" id="place-name"></div>
+                <span class="src">NASA POWER</span>
+              </div>
               <p class="place-state" id="place-state" role="status"></p>
               <div class="chart" id="chart" role="img"></div>
-              <div class="chart-cap"><span>Peak sun hours a day, by month</span><span>NASA POWER</span></div>
-            </div>
-
-            <div class="basis">
-              <span class="lbl" id="basis-label">Size the panels for</span>
-              <div class="seg" role="radiogroup" aria-labelledby="basis-label">
-                <div><input type="radio" name="basis" id="basis-worst" value="worst"><label for="basis-worst" id="basis-worst-label">The darkest month</label></div>
-                <div><input type="radio" name="basis" id="basis-annual" value="annual"><label for="basis-annual">The yearly average</label></div>
-              </div>
-              <p id="basis-note"></p>
+              <p class="chart-cap">Peak sun hours a day, by month</p>
               <p class="warn" id="dark-warn" hidden></p>
             </div>
-
-            <details class="manual" id="manual">
-              <summary>Enter sun hours yourself</summary>
-              <div class="row">
-                <div style="flex:1">
-                  <label class="lbl" for="sun">Peak sun hours a day</label>
-                  <input type="number" id="sun" min="0.5" max="9" step="0.01" inputmode="decimal">
-                </div>
-                <button type="button" class="btn" id="sun-clear">Use NASA data</button>
-              </div>
-            </details>
           </section>
 
           <section class="page" id="page-2" role="tabpanel" aria-labelledby="tab-2" hidden>
-            <h2 tabindex="-1">How the home gets power</h2>
-            <div class="stack">
-              <div class="field">
-                <span class="lbl" id="mode-label">Grid power</span>
-                <div class="seg" role="radiogroup" aria-labelledby="mode-label">
-                  <div><input type="radio" name="mode" id="mode-backup" value="backup"><label for="mode-backup">Grid with outages</label></div>
-                  <div><input type="radio" name="mode" id="mode-offgrid" value="offgrid"><label for="mode-offgrid">No grid at all</label></div>
-                </div>
+            <div class="q">
+              <h2 class="q-title" tabindex="-1" id="q-grid">Does the home have grid power?</h2>
+              <div class="seg" role="radiogroup" aria-labelledby="q-grid">
+                <div><input type="radio" name="mode" id="mode-backup" value="backup"><label for="mode-backup">Yes, with outages</label></div>
+                <div><input type="radio" name="mode" id="mode-offgrid" value="offgrid"><label for="mode-offgrid">No grid at all</label></div>
               </div>
-              <div class="field" id="outage-field">
-                <label class="lbl" for="outage">Longest outage on a normal day, hours</label>
-                <input type="number" id="outage" min="1" max="24" step="1" inputmode="numeric">
-              </div>
-              <div class="field" id="autonomy-field" hidden>
-                <label class="lbl" for="autonomy">Days the battery must last without sun</label>
-                <input type="number" id="autonomy" min="1" max="7" step="1" inputmode="numeric">
-                <p class="note">2 to 3 days is common for homes with no grid</p>
-              </div>
-
-              <div class="field">
-                <span class="lbl" id="chem-label">Battery type</span>
-                <div class="seg" role="radiogroup" aria-labelledby="chem-label">
-                  <div><input type="radio" name="chem" id="chem-li" value="lifepo4"><label for="chem-li">Lithium (LiFePO4)</label></div>
-                  <div><input type="radio" name="chem" id="chem-pb" value="leadacid"><label for="chem-pb">Lead-acid</label></div>
-                </div>
-                <p class="note">Lead-acid, AGM and gel can only use about half their capacity, so you need about twice as much</p>
-              </div>
-              <div class="field">
-                <label class="lbl" for="panel">Panel size</label>
-                <select id="panel">
-                  <option value="200">200 W</option>
-                  <option value="300">300 W</option>
-                  <option value="400">400 W</option>
-                  <option value="450">450 W</option>
-                  <option value="550">550 W</option>
-                  <option value="600">600 W</option>
-                </select>
-                <p class="note">Check what your local shops stock</p>
-              </div>
+            </div>
+            <div class="q" id="outage-field">
+              <label class="q-title" for="outage">How long is the longest outage on a normal day?</label>
+              <p class="q-help">The battery carries the home through this. Count the longest single stretch, not the daily total.</p>
+              <div class="with-unit"><input type="number" id="outage" min="1" max="24" step="1" inputmode="numeric"><span>hours</span></div>
+            </div>
+            <div class="q" id="autonomy-field" hidden>
+              <label class="q-title" for="autonomy">How many days should the battery last without sun?</label>
+              <p class="q-help">2 to 3 days is common for homes with no grid. More days means a bigger battery.</p>
+              <div class="with-unit"><input type="number" id="autonomy" min="1" max="7" step="1" inputmode="numeric"><span>days</span></div>
             </div>
           </section>
 
           <section class="page fill" id="page-3" role="tabpanel" aria-labelledby="tab-3" hidden>
-            <div class="page-head">
-              <h2 tabindex="-1">What you run</h2>
-              <div class="head-actions">
-                <button type="button" class="link-btn" id="example">Load example</button>
-                <button type="button" class="link-btn" id="clear">Clear list</button>
+            <div class="q q-tight">
+              <div class="page-head">
+                <h2 class="q-title" tabindex="-1" id="q-run">What do you want to run?</h2>
+                <div class="head-actions">
+                  <button type="button" class="link-btn" id="example">Load example</button>
+                  <button type="button" class="link-btn" id="clear">Clear list</button>
+                </div>
               </div>
+              <p class="q-help" id="hours-hint"></p>
             </div>
-            <p class="hint" id="hours-hint"></p>
-
             <div class="list-head grid-row" aria-hidden="true">
               <span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span class="r">Energy</span><span></span>
             </div>
@@ -464,6 +449,45 @@
               <button type="button" class="btn" id="add-custom"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add your own</button>
             </div>
             <p class="totals" id="totals"></p>
+          </section>
+
+          <section class="page" id="page-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+            <div class="q q-intro">
+              <h2 class="q-title" tabindex="-1">Equipment choices</h2>
+              <p class="q-help">Optional. The defaults suit most homes, so change them only if you already know what you will buy.</p>
+            </div>
+            <div class="q q-pair">
+              <div>
+              <span class="q-title" id="chem-label">Which battery type?</span>
+              <div class="seg" role="radiogroup" aria-labelledby="chem-label">
+                <div><input type="radio" name="chem" id="chem-li" value="lifepo4"><label for="chem-li">Lithium (LiFePO4)</label></div>
+                <div><input type="radio" name="chem" id="chem-pb" value="leadacid"><label for="chem-pb">Lead-acid or AGM</label></div>
+              </div>
+              <p class="q-help q-after">Lead-acid, AGM and gel can only use about half their capacity, so you need about twice as much.</p>
+              </div>
+              <div>
+              <label class="q-title" for="panel">Which panel size can you buy?</label>
+              <select id="panel" class="narrow">
+                <option value="200">200 W</option>
+                <option value="300">300 W</option>
+                <option value="400">400 W</option>
+                <option value="450">450 W</option>
+                <option value="550">550 W</option>
+                <option value="600">600 W</option>
+              </select>
+              <p class="q-help q-after">Check what your local shops stock.</p>
+              </div>
+            </div>
+            <div class="q">
+              <span class="q-title" id="basis-label">Which sun should the panels be sized for?</span>
+              <div class="seg" role="radiogroup" aria-labelledby="basis-label">
+                <div><input type="radio" name="basis" id="basis-worst" value="worst"><label for="basis-worst" id="basis-worst-label">The darkest month</label></div>
+                <div><input type="radio" name="basis" id="basis-annual" value="annual"><label for="basis-annual">The yearly average</label></div>
+                <div><input type="radio" name="basis" id="basis-own" value="own"><label for="basis-own">My own figure</label></div>
+              </div>
+              <div class="with-unit q-after" id="own-field" hidden><input type="number" id="sun" min="0.5" max="9" step="0.01" inputmode="decimal" aria-label="Your own peak sun hours a day"><span>sun hours a day</span></div>
+              <p class="q-help q-after" id="basis-note"></p>
+            </div>
           </section>
         </div>
 
@@ -608,10 +632,10 @@
           for (const p of found) {
             if (!merged.some((m) => fold(m.name) === fold(p.name) && Math.abs(m.lat - p.lat) < 0.3 && Math.abs(m.lon - p.lon) < 0.3)) merged.push(p);
           }
-          openList(merged.slice(0, 8), merged.length ? '' : 'No places found. Check the spelling, or enter sun hours yourself below');
+          openList(merged.slice(0, 8), merged.length ? '' : 'No places found. Check the spelling, or set your own sun hours in step 4');
         } catch (e) {
           if (e.name === 'AbortError') return;
-          openList(local, local.length ? 'Offline: showing built-in cities only' : 'Place search is unavailable. Use your location, or enter sun hours yourself below');
+          openList(local, local.length ? 'Offline: showing built-in cities only' : 'Place search is unavailable. Use your location, or set your own sun hours in step 4');
         }
       }, 250);
     });
@@ -643,7 +667,7 @@
         setPlace({ ...p, months });
       } catch {
         loading = null;
-        renderPlace(`Couldn't get NASA sun data for ${p.name}. Check your connection and try again, pick a nearby city, or enter sun hours yourself.`);
+        renderPlace(`Couldn't get NASA sun data for ${p.name}. Check your connection and try again, pick a nearby city, or set your own sun hours in step 4.`);
       }
     }
 
@@ -709,10 +733,11 @@
       renderPlace();
       renderChart();
       const s = sunInfo();
-      document.querySelector(`input[name="basis"][value="${state.basis}"]`).checked = true;
+      document.querySelector(`input[name="basis"][value="${state.manualSun ? 'own' : state.basis}"]`).checked = true;
+      $('own-field').hidden = !state.manualSun;
       $('basis-worst-label').textContent = s ? `The darkest month, ${s.worstMonth}` : 'The darkest month';
       $('basis-note').textContent = state.manualSun
-        ? `Using your figure of ${fmt(state.manualSun, 2)} sun hours a day.`
+        ? ''
         : !s ? ''
         : state.basis === 'worst'
           ? `${fmt(s.worst, 2)} sun hours a day. The panels refill the battery from sun alone even in ${s.worstMonth}, the safest choice where the grid is weak.`
@@ -722,25 +747,31 @@
       if (!warn.hidden) {
         warn.textContent = `In ${s.worstMonth} this place gets ${s.worst < 0.05 ? 'almost no sun' : `only ${fmt(s.worst, 2)} sun hours a day`}, too little for solar alone. `
           + (state.basis === 'worst'
-            ? 'Sizing for that month gives a very large array. Most homes here size for the yearly average.'
+            ? 'Sizing for that month gives a very large array. Most homes here size for the yearly average, set in step 4.'
             : 'Plan on the grid or a generator in the darkest months.');
       }
-      $('sun').value = state.manualSun ?? '';
-      if (state.manualSun) $('manual').open = true;
+      if (state.manualSun) $('sun').value = state.manualSun;
     }
 
     document.querySelectorAll('input[name="basis"]').forEach((el) => el.addEventListener('change', () => {
+      if (el.value === 'own') {
+        // Start from the figure in use, so nothing jumps until they change it
+        const typed = Number($('sun').value);
+        state.manualSun = typed >= 0.5 && typed <= 9 ? typed : Math.min(9, Math.max(0.5, Math.round(sunHours().value * 100) / 100));
+        renderLocation(); update();
+        $('sun').focus(); $('sun').select();
+        return;
+      }
       state.basis = el.value; state.manualSun = null; renderLocation(); update();
     }));
     $('sun').addEventListener('input', (e) => {
       const v = Number(e.target.value);
       state.manualSun = v >= 0.5 && v <= 9 ? v : null;
       renderPlace(); renderChart();
-      $('basis-note').textContent = state.manualSun ? `Using your figure of ${fmt(state.manualSun, 2)} sun hours a day.` : '';
+      $('basis-note').textContent = '';
       $('dark-warn').hidden = true;
       update();
     });
-    $('sun-clear').addEventListener('click', () => { state.manualSun = null; $('manual').open = false; renderLocation(); update(); });
 
     // ---- Render: appliances --------------------------------------------------
     function renderSetup() {
@@ -945,7 +976,8 @@
     const narrow = matchMedia('(max-width: 960px)');
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     let step = 1;
-    const lastStep = () => (narrow.matches ? 4 : 3);
+    const RESULT = 5;
+    const lastStep = () => (narrow.matches ? RESULT : RESULT - 1);
 
     function flip(el, dir) {
       if (!dir) return;
@@ -965,14 +997,14 @@
         t.tabIndex = on ? 0 : -1;
       });
       document.querySelectorAll('.page').forEach((p, i) => { p.hidden = i + 1 !== n; });
-      const shown = n === 4 ? $('result') : $(`page-${n}`);
+      const shown = n === RESULT ? $('result') : $(`page-${n}`);
       flip(shown, dir);
       $('back').dataset.off = String(n === 1);
       $('next').dataset.off = String(n === lastStep());
-      $('next').textContent = n === 3 && narrow.matches ? 'See result' : 'Next';
+      $('next').textContent = n === RESULT - 1 && narrow.matches ? 'See result' : 'Next';
       $('pos').textContent = `Step ${n} of ${lastStep()}`;
       if (narrow.matches && dir) window.scrollTo({ top: 0 });
-      if (focus) shown.querySelector('h2')?.focus({ preventScroll: true });
+      if (focus) shown.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true });
     }
 
     $('next').addEventListener('click', () => go(step + 1, { focus: true }));
@@ -997,10 +1029,11 @@
       $('sum-1').textContent = loading ? 'Getting sun data…' : p ? `${p.name}${p.detail ? `, ${p.detail.split(', ').pop()}` : ''}` : 'Choose a place';
       const chem = state.chemistry === 'lifepo4' ? 'lithium' : 'lead-acid';
       $('sum-2').textContent = state.mode === 'offgrid'
-        ? `No grid, ${fmt(state.autonomy)} ${Number(state.autonomy) === 1 ? 'day' : 'days'}, ${chem}`
-        : `${fmt(Number(state.outage) || 0)}-hour outage, ${chem}`;
+        ? `No grid, ${fmt(state.autonomy)} ${Number(state.autonomy) === 1 ? 'day' : 'days'} of storage`
+        : `${fmt(Number(state.outage) || 0)}-hour outages`;
+      $('sum-4').textContent = `${chem[0].toUpperCase()}${chem.slice(1)}, ${fmt(state.panel)} W`;
       const n = load.rows.length;
-      $('sum-3').textContent = n ? `${n} ${n === 1 ? 'appliance' : 'appliances'}, ${fmt(load.energyWh)} Wh` : 'None yet';
+      $('sum-3').textContent = n ? `${n} ${n === 1 ? 'appliance' : 'appliances'}` : 'None yet';
     }
 
     // ---- Share links: everything lives in the URL hash, never on a server -----
@@ -1054,7 +1087,7 @@
       if (!next) return;
       state = next;
       renderAll();
-      if (narrow.matches) go(4);
+      if (narrow.matches) go(RESULT);
     });
 
     function renderAll() {
@@ -1065,7 +1098,7 @@
     }
     renderAll();
     // A shared link on a phone opens on the result it was shared for
-    go(fromLink && narrow.matches && state.items.length ? 4 : 1);
+    go(fromLink && narrow.matches && state.items.length ? RESULT : 1);
   </script>
 </body>
 </html>
