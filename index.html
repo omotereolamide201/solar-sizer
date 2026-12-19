@@ -3,497 +3,839 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>solar-sizer: what solar, inverter and battery do you need?</title>
-  <meta name="description" content="Free calculator: size your inverter, battery, solar panels and charge controller from the appliances you actually use. Early preview.">
+  <title>solar-sizer: size solar, inverter and battery for any home</title>
+  <meta name="description" content="Free calculator for any town on Earth: size your inverter, battery, solar panels and charge controller from the appliances you run, with NASA sun data and every step shown.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ink: #13233a;
-      --muted: #55657a;
-      --line: #d8dee6;
-      --paper: #f6f8fa;
-      --surface: #ffffff;
-      --sun: #f2a900;
-      --sun-soft: #fff4d6;
-      --link: #0b5cad;
-      --warn: #a33a00;
-      --warn-soft: #fdebe1;
-      --sans: "Schibsted Grotesk", system-ui, sans-serif;
+      --bg: #f6f6f4;
+      --card: #ffffff;
+      --raised: #f0efec;
+      --text: #1c1b19;
+      --text-2: #55534e;
+      --muted: #73706a;
+      --line: rgba(28, 27, 25, 0.1);
+      --line-strong: rgba(28, 27, 25, 0.2);
+      --sun: #e9a100;
+      --sun-ink: #8a5a00;
+      --neg: #b42318;
+      --neg-soft: #fdf1ef;
+      --panel: #24334f;
+      --panel-line: #33456a;
+      --sans: "IBM Plex Sans", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font: 400 1rem/1.5 var(--sans);
-      -webkit-font-smoothing: antialiased;
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 400 15px/22px var(--sans); -webkit-font-smoothing: antialiased;
     }
-    a { color: var(--link); text-underline-offset: 0.2em; }
-    :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
-    .wrap { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+    a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: currentColor; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-    header.top {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
-      padding-top: 1.25rem; padding-bottom: 1.25rem;
-    }
-    .name { font-weight: 800; font-size: 1.125rem; }
-    .tag {
-      margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px;
-      background: var(--sun-soft); color: var(--ink); font-size: 0.8125rem; font-weight: 500;
-    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
 
-    .intro { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-    h1 {
-      margin: 0; max-width: 24ch;
-      font-size: clamp(1.75rem, 4vw, 2.625rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em;
-    }
-    .lede { margin: 0.75rem 0 0; max-width: 60ch; color: var(--muted); font-size: 1.0625rem; }
+    /* Header */
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; text-decoration: none; }
+    .brand::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); }
+    .top nav { display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--text-2); }
 
-    .layout {
-      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 2rem; align-items: start; padding-bottom: 3rem;
-    }
+    .intro { padding: 32px 0 40px; max-width: 720px; }
+    h1 { margin: 0; font-size: 40px; line-height: 44px; font-weight: 500; letter-spacing: -0.02em; }
+    .intro p { margin: 16px 0 0; font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 36rem; }
 
-    fieldset { border: 0; margin: 0 0 2rem; padding: 0; min-width: 0; }
-    legend { padding: 0; font-size: 1.25rem; font-weight: 700; margin-bottom: 0.25rem; }
-    .hint { margin: 0 0 1rem; color: var(--muted); font-size: 0.9375rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; align-items: start; padding-bottom: 64px; }
+    .steps { display: grid; gap: 16px; min-width: 0; }
 
-    .modes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .mode { position: relative; }
-    .mode input { position: absolute; opacity: 0; }
-    .mode label {
-      display: block; cursor: pointer; padding: 0.6rem 0.9rem; border-radius: 8px;
-      border: 2px solid var(--line); background: var(--surface); font-weight: 500;
+    /* Step cards */
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; min-width: 0; }
+    .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .step h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; display: flex; gap: 12px; align-items: baseline; }
+    .step h2 .n { font-family: var(--mono); font-size: 13px; color: var(--muted); font-weight: 400; }
+    .hint { margin: 0 0 16px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+    .link-btn {
+      font: inherit; font-size: 14px; color: var(--text-2); background: none; border: 0; padding: 4px 0; cursor: pointer;
+      text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
     }
-    .mode label small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8125rem; }
-    .mode input:checked + label { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-    .mode input:focus-visible + label { outline: 3px solid var(--link); outline-offset: 2px; }
+    .link-btn:hover { color: var(--text); text-decoration-color: currentColor; }
+    .head-actions { display: flex; gap: 16px; }
+
+    /* Controls */
+    label.lbl, .lbl { display: block; font-size: 13px; line-height: 20px; color: var(--text-2); margin-bottom: 4px; }
+    input[type="text"], input[type="number"], input[type="search"], select {
+      width: 100%; height: 40px; font: inherit; color: var(--text);
+      background: var(--card); border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 12px;
+      transition: border-color 150ms var(--ease);
+    }
+    input:hover, select:hover { border-color: rgba(28, 27, 25, 0.35); }
+    input:focus-visible, select:focus-visible { outline: 2px solid var(--text); outline-offset: 0; border-color: transparent; }
+    input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px;
+      font: 500 14px/1 var(--sans); border-radius: 8px; cursor: pointer; white-space: nowrap;
+      border: 1px solid var(--line-strong); background: var(--card); color: var(--text);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .btn:hover { background: var(--raised); }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--text); border-color: var(--text); color: #fff; }
+    .btn.primary:hover { background: #3a3833; }
+
+    .seg { display: inline-flex; padding: 4px; gap: 4px; background: var(--raised); border-radius: 10px; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label {
+      display: block; padding: 8px 12px; border-radius: 6px; font-size: 14px; line-height: 16px; color: var(--text-2); cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .seg input:checked + label { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+    .seg input:focus-visible + label { outline: 2px solid var(--text); outline-offset: 1px; }
+
+    /* Place search */
+    .place-row { display: flex; gap: 8px; }
+    .combo { position: relative; flex: 1; min-width: 0; }
+    .combo svg.i { position: absolute; left: 12px; top: 12px; color: var(--muted); pointer-events: none; }
+    .combo input { padding-left: 36px; }
+    .listbox {
+      position: absolute; z-index: 10; left: 0; right: 0; top: 44px; margin: 0; padding: 4px; list-style: none;
+      background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      max-height: 320px; overflow: auto;
+    }
+    .listbox[hidden] { display: none; }
+    .listbox li { padding: 8px 12px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+    .listbox li[aria-selected="true"] { background: var(--raised); }
+    .listbox li small { color: var(--muted); font-size: 13px; }
+    .listbox .note { cursor: default; color: var(--muted); font-size: 13px; }
+
+    .place { margin-top: 20px; }
+    .place-name { font-weight: 500; }
+    .place-name small { font-weight: 400; color: var(--text-2); font-size: 14px; }
+    .place-state { margin: 4px 0 0; font-size: 14px; color: var(--text-2); min-height: 20px; }
+    .place-state.err { color: var(--neg); }
+
+    /* Sun chart: the sizing month carries the amber marker */
+    .chart { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 120px; margin-top: 16px; padding-top: 16px; }
+    .chart .col { display: flex; flex-direction: column; align-items: center; justify-content: end; height: 100%; gap: 4px; min-width: 0; }
+    .chart .bar {
+      width: 100%; max-width: 32px; height: 100%; border-radius: 4px 4px 2px 2px; background: #dcdad5;
+      transform-origin: bottom; transition: transform 400ms var(--ease), background-color 200ms var(--ease);
+    }
+    .chart .bar.on { background: var(--sun); }
+    .chart .m { font: 12px/16px var(--mono); color: var(--muted); }
+    .chart .m.on { color: var(--sun-ink); }
+    .chart .avg { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--sun); pointer-events: none; transition: bottom 400ms var(--ease); }
+    .chart .avg span { position: absolute; right: 0; top: -20px; font: 12px/16px var(--mono); color: var(--sun-ink); background: var(--card); padding-left: 4px; }
+    .chart.dim .bar { background: #e9e8e4; }
+    .chart-cap { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); }
+
+    .basis { margin-top: 20px; display: grid; gap: 8px; }
+    .basis .seg { justify-self: start; }
+    .basis p { margin: 0; font-size: 14px; color: var(--text-2); }
+    .warn { margin: 12px 0 0; padding: 12px; border-radius: 8px; background: var(--neg-soft); color: var(--neg); font-size: 14px; line-height: 20px; }
+    .warn:empty, .warn[hidden] { display: none; }
+    .manual { margin-top: 16px; font-size: 14px; }
+    .manual summary { cursor: pointer; color: var(--text-2); width: max-content; }
+    .manual .row { display: flex; gap: 8px; align-items: end; margin-top: 12px; max-width: 360px; }
 
     /* Appliance list */
-    .rows { display: grid; gap: 0.5rem; }
-    .row-head, .row {
-      display: grid; grid-template-columns: minmax(0, 2.4fr) 5.5rem 4.5rem 5.5rem 2.25rem;
-      gap: 0.5rem; align-items: center;
+    .grid-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 68px 76px 80px 32px; gap: 8px; align-items: center; }
+    .list-head { font-size: 13px; color: var(--muted); padding: 0 0 8px; }
+    .list-head .r, .row-wh { text-align: right; }
+    .rows { display: grid; }
+    .item { padding: 8px 0; border-top: 1px solid var(--line); align-items: start; }
+    .item .row-wh { line-height: 40px; }
+    .item .icon-btn { margin-top: 4px; }
+    .item .lbl { display: none; }
+    .motor { font-size: 12px; line-height: 16px; color: var(--muted); margin-top: 4px; }
+    .row-wh { font: 14px/20px var(--mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
+    .item input.over { border-color: var(--neg); color: var(--neg); }
+    .over-note { grid-column: 1 / -1; font-size: 12px; line-height: 16px; color: var(--neg); }
+    .icon-btn {
+      width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px;
+      background: transparent; color: var(--muted); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
-    .row-head { font-size: 0.8125rem; color: var(--muted); font-weight: 500; padding: 0 0.25rem; }
-    .row {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem;
-    }
-    .row .lbl { display: none; }
-    input[type="text"], input[type="number"], select {
-      width: 100%; font: inherit; color: var(--ink); background: var(--surface);
-      border: 1px solid var(--line); border-radius: 6px; padding: 0.45rem 0.5rem;
-    }
-    .row input { border-color: transparent; background: var(--paper); }
-    .row input:hover { border-color: var(--line); }
-    .remove {
-      width: 2.25rem; height: 2.25rem; border: 0; border-radius: 6px; background: transparent;
-      color: var(--muted); font-size: 1.25rem; line-height: 1; cursor: pointer;
-    }
-    .remove:hover { background: var(--warn-soft); color: var(--warn); }
-    .motor { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--muted); padding: 0 0.25rem; }
+    .icon-btn:hover { background: var(--neg-soft); color: var(--neg); }
+    .add { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .add select { flex: 1 1 240px; width: auto; min-width: 0; max-width: 100%; }
+    .totals { margin: 16px 0 0; display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
+    .totals b { font: 500 15px/20px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
+    .empty { padding: 24px 0; color: var(--text-2); font-size: 14px; border-top: 1px solid var(--line); }
 
-    .add { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
-    .add select { flex: 1 1 16rem; width: auto; }
-    button.btn {
-      font: inherit; font-weight: 700; cursor: pointer; border-radius: 6px;
-      padding: 0.5rem 0.9rem; border: 2px solid var(--ink); background: var(--ink); color: #fff;
-    }
-    button.btn.ghost { background: transparent; color: var(--ink); }
-    button.btn:hover { background: var(--link); border-color: var(--link); color: #fff; }
-    .totals { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
-    .totals strong { color: var(--ink); }
-
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
-    .field label { display: block; font-weight: 500; margin-bottom: 0.25rem; }
-    .field .note { font-size: 0.8125rem; color: var(--muted); margin-top: 0.25rem; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    #outage-field, #autonomy-field { max-width: 320px; }
+    .field .note { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
     .field[hidden] { display: none; }
 
-    /* Result */
-    .result {
-      position: sticky; top: 1rem;
-      background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ink);
-      border-radius: 8px; padding: 1.25rem 1.25rem 1rem;
+    /* Result: the spec sheet */
+    .result { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; scroll-margin-top: 16px; }
+    .result h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
+    .for { margin: 4px 0 8px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+    .for .mark { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); margin-right: 6px; vertical-align: 1px; }
+    .spec { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .spec:first-of-type { border-top: 0; }
+    .spec svg.i { width: 18px; height: 18px; margin-top: 4px; color: var(--muted); }
+    .spec .part { font-size: 13px; line-height: 20px; color: var(--muted); }
+    .spec .fig { font: 500 28px/36px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .spec .fig small { font-size: 16px; font-weight: 400; color: var(--text-2); letter-spacing: 0; margin-left: 4px; }
+    .spec .why { font-size: 13px; line-height: 20px; color: var(--text-2); }
+    .kit { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; align-items: end; }
+    .kit .pv {
+      width: 18px; height: 30px; border-radius: 2px; background-color: var(--panel);
+      background-image: linear-gradient(var(--panel-line) 1px, transparent 1px), linear-gradient(90deg, var(--panel-line) 1px, transparent 1px);
+      background-size: 6px 6px; background-position: -1px -1px; box-shadow: inset 0 0 0 1px #9aa3b2;
     }
-    .result h2 { margin: 0 0 0.25rem; font-size: 1.25rem; }
-    .result .for { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.875rem; }
-    .item { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
-    .item:last-of-type { border-bottom: 0; }
-    .item .part { font-size: 0.875rem; font-weight: 500; color: var(--muted); }
-    .item .size { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-    .item .size mark {
-      background: linear-gradient(transparent 60%, var(--sun) 60%, var(--sun) 90%, transparent 90%);
-      color: inherit;
-    }
-    .item .why { font-size: 0.875rem; color: var(--muted); }
-    .alert {
-      margin: 0.75rem 0 0; padding: 0.6rem 0.75rem; border-radius: 6px;
-      background: var(--warn-soft); color: var(--warn); font-size: 0.875rem;
-    }
-    .alert:empty { display: none; }
-    .estimate {
-      margin: 1rem 0 0; padding: 0.75rem 0.9rem; background: var(--sun-soft);
-      border-left: 5px solid var(--sun); font-size: 0.875rem;
-    }
-    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
-    details { margin-top: 1rem; font-size: 0.875rem; }
-    summary { cursor: pointer; font-weight: 700; }
-    .working { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--muted); }
-    .working li { margin-bottom: 0.35rem; }
-    .working b { color: var(--ink); font-weight: 500; }
-    .status { min-height: 1.25rem; font-size: 0.8125rem; color: var(--muted); margin: 0.5rem 0 0; }
+    .kit .string { display: flex; gap: 4px; }
+    .kit .strings { display: grid; gap: 4px; }
+    .kit .bat { position: relative; width: 30px; height: 20px; border-radius: 3px; background: #e7e6e2; box-shadow: inset 0 0 0 1px #a9a6a0; }
+    .kit .bat::after { content: ""; position: absolute; right: -3px; top: 7px; width: 3px; height: 6px; border-radius: 0 1px 1px 0; background: #a9a6a0; }
+    .kit .more { font: 12px/16px var(--mono); color: var(--muted); }
+    .alerts { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .alerts li { padding: 12px; border-radius: 8px; background: var(--neg-soft); color: var(--neg); font-size: 14px; line-height: 20px; }
+    .estimate { display: flex; gap: 8px; margin: 16px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+    .estimate svg.i { margin-top: 2px; color: var(--muted); }
+    .estimate b { font-weight: 500; color: var(--text); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .status { min-height: 20px; margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
+    .working { margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); counter-reset: w; list-style: none; display: grid; gap: 12px; }
+    .working[hidden] { display: none; }
+    .working li { font-size: 13px; line-height: 20px; color: var(--text-2); }
+    .working b { display: block; font-weight: 500; color: var(--text); }
 
-    footer.site {
-      border-top: 1px solid var(--line); padding-top: 1.25rem; padding-bottom: 2rem;
-      color: var(--muted); font-size: 0.875rem;
-    }
-    footer.site p { margin: 0 0 0.5rem; max-width: 70ch; }
+    footer.site { border-top: 1px solid var(--line); padding: 24px 0 48px; color: var(--text-2); font-size: 14px; line-height: 20px; }
+    footer.site p { margin: 0 0 8px; max-width: 72ch; }
 
     .peek { display: none; }
-    @media (max-width: 880px) {
-      .layout { grid-template-columns: 1fr; }
-      .result { position: static; scroll-margin-top: 1rem; }
-      body { padding-bottom: 4.5rem; }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      .result { position: static; }
+      body { padding-bottom: 72px; }
       .peek {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-        position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
-        padding: 0.7rem clamp(1rem, 4vw, 2rem) calc(0.7rem + env(safe-area-inset-bottom));
-        background: var(--ink); color: #fff; font-size: 0.9375rem;
-        transition: transform 200ms ease;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--text); color: #fff; font-size: 14px;
+        transition: transform 200ms var(--ease);
       }
       .peek[data-hidden="true"] { transform: translateY(110%); }
-      .peek strong { font-weight: 700; }
-      .peek button {
-        font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer;
-        color: #fff; background: transparent; border: 0; padding: 0.25rem 0;
-        text-decoration: underline; text-underline-offset: 0.2em;
-      }
+      .peek .num { color: #fff; }
+      .peek button { font: 500 14px/20px var(--sans); color: #fff; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
     }
-    @media (prefers-reduced-motion: reduce) { .peek { transition: none; } }
-    @media (max-width: 560px) {
-      .row-head { display: none; }
-      .row { grid-template-columns: 1fr 1fr 1fr 2.25rem; }
-      .row .name-cell { grid-column: 1 / -1; }
-      .row .lbl { display: block; font-size: 0.75rem; color: var(--muted); }
-      .grid2 { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      h1 { font-size: 32px; line-height: 38px; }
+      .intro { padding: 16px 0 24px; }
+      .intro p { font-size: 16px; line-height: 24px; }
+      .step, .result { padding: 20px 16px; }
+      .list-head { display: none; }
+      .grid-row { grid-template-columns: 1fr 1fr 1fr 32px; row-gap: 8px; }
+      .item .name-cell { grid-column: 1 / -1; }
+      .item .lbl { display: block; font-size: 12px; line-height: 16px; margin-bottom: 4px; }
+      .item .row-wh { grid-column: 1 / -1; text-align: left; font-size: 13px; line-height: 16px; }
+      .item .icon-btn { grid-column: 4; grid-row: 1; align-self: start; }
+      .item .name-cell { grid-column: 1 / 4; }
+      .place-row { flex-direction: column; }
+      .seg { display: flex; }
+      .seg > div { flex: 1; }
+      .seg label { text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
     }
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect width="16" height="10" x="2" y="7" rx="2"/><line x1="22" x2="22" y1="11" y2="13"/><line x1="6" x2="6" y1="11" y2="13"/><line x1="10" x2="10" y1="11" y2="13"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  </svg>
+
   <header class="wrap top">
-    <span class="name">solar-sizer <span class="tag">Early preview</span></span>
-    <a href="https://github.com/omotereolamide201/solar-sizer">GitHub</a>
+    <a class="brand" href="./">solar-sizer</a>
+    <nav><span>Early preview</span><a href="https://github.com/omotereolamide201/solar-sizer">GitHub</a></nav>
   </header>
 
   <main>
-    <div class="wrap intro">
-      <h1>What solar, inverter and battery do you need?</h1>
-      <p class="lede">List the appliances you run when the grid is off. This free calculator works out the inverter, battery, panels and charge controller, and shows every step. It's an early preview: please tell me if a result looks wrong.</p>
-    </div>
+    <div class="wrap"><div class="intro">
+      <h1>Size solar, inverter and battery for any home</h1>
+      <p>List what you run when the power is off. It works out the inverter, battery, panels and charge controller for your town from NASA sun data, and shows every step so an installer can check it.</p>
+    </div></div>
 
     <div class="wrap layout">
-      <form id="form" novalidate>
-        <fieldset>
-          <legend>Your power situation</legend>
-          <div class="modes" role="radiogroup" aria-label="Power situation">
-            <div class="mode">
-              <input type="radio" name="mode" id="mode-backup" value="backup" checked>
-              <label for="mode-backup">Grid with outages<small>Battery covers the hours without power</small></label>
+      <div class="steps">
+        <!-- 1. Location -->
+        <section class="step" aria-labelledby="s1">
+          <div class="step-head"><h2 id="s1"><span class="n">1</span>Where is the home</h2></div>
+          <div class="place-row">
+            <div class="combo">
+              <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+              <label class="sr" for="place-input">Town or city</label>
+              <input id="place-input" type="search" placeholder="Town or city" autocomplete="off" spellcheck="false"
+                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list">
+              <ul class="listbox" id="place-list" role="listbox" aria-label="Places" hidden></ul>
             </div>
-            <div class="mode">
-              <input type="radio" name="mode" id="mode-offgrid" value="offgrid">
-              <label for="mode-offgrid">No grid at all<small>Solar and battery do everything</small></label>
-            </div>
+            <button type="button" class="btn" id="locate"><svg class="i" aria-hidden="true"><use href="#i-locate"/></svg>Use my location</button>
           </div>
-        </fieldset>
 
-        <fieldset>
-          <legend>Your appliances</legend>
-          <p class="hint" id="hours-hint">For each appliance, enter the hours it runs <strong>while the grid is off</strong>. For fridges and freezers, count about half the outage, because the motor switches on and off.</p>
-          <div class="rows" id="rows" aria-describedby="hours-hint">
-            <div class="row-head" aria-hidden="true"><span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span></span></div>
+          <div class="place" id="place">
+            <div class="place-name" id="place-name"></div>
+            <p class="place-state" id="place-state" role="status"></p>
+            <div class="chart" id="chart" role="img"></div>
+            <div class="chart-cap"><span>Peak sun hours a day, by month</span><span>NASA POWER</span></div>
           </div>
+
+          <div class="basis">
+            <span class="lbl" id="basis-label">Size the panels for</span>
+            <div class="seg" role="radiogroup" aria-labelledby="basis-label">
+              <div><input type="radio" name="basis" id="basis-worst" value="worst"><label for="basis-worst" id="basis-worst-label">The darkest month</label></div>
+              <div><input type="radio" name="basis" id="basis-annual" value="annual"><label for="basis-annual">The yearly average</label></div>
+            </div>
+            <p id="basis-note"></p>
+            <p class="warn" id="dark-warn" hidden></p>
+          </div>
+
+          <details class="manual" id="manual">
+            <summary>Enter sun hours yourself</summary>
+            <div class="row">
+              <div style="flex:1">
+                <label class="lbl" for="sun">Peak sun hours a day</label>
+                <input type="number" id="sun" min="0.5" max="9" step="0.01" inputmode="decimal">
+              </div>
+              <button type="button" class="btn" id="sun-clear">Use NASA data</button>
+            </div>
+          </details>
+        </section>
+
+        <!-- 2. Appliances -->
+        <section class="step" aria-labelledby="s2">
+          <div class="step-head">
+            <h2 id="s2"><span class="n">2</span>What you run</h2>
+            <div class="head-actions">
+              <button type="button" class="link-btn" id="example">Load example</button>
+              <button type="button" class="link-btn" id="clear">Clear list</button>
+            </div>
+          </div>
+
+          <div class="seg" role="radiogroup" aria-label="Power situation" style="margin-bottom:16px">
+            <div><input type="radio" name="mode" id="mode-backup" value="backup"><label for="mode-backup">Grid with outages</label></div>
+            <div><input type="radio" name="mode" id="mode-offgrid" value="offgrid"><label for="mode-offgrid">No grid at all</label></div>
+          </div>
+
+          <div class="fields" style="margin-bottom:16px">
+            <div class="field" id="outage-field">
+              <label class="lbl" for="outage">Longest outage on a normal day, hours</label>
+              <input type="number" id="outage" min="1" max="24" step="1" inputmode="numeric">
+            </div>
+            <div class="field" id="autonomy-field" hidden>
+              <label class="lbl" for="autonomy">Days the battery must last without sun</label>
+              <input type="number" id="autonomy" min="1" max="7" step="1" inputmode="numeric">
+              <p class="note">2 to 3 days is common for homes with no grid</p>
+            </div>
+          </div>
+
+          <p class="hint" id="hours-hint"></p>
+
+          <div class="list-head grid-row" aria-hidden="true">
+            <span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span class="r">Energy</span><span></span>
+          </div>
+          <div class="rows" id="rows"></div>
+
           <div class="add">
-            <label class="visually-hidden" for="preset" hidden>Add an appliance</label>
-            <select id="preset" aria-label="Choose an appliance to add">
-              <option value="">Add an appliance…</option>
-            </select>
-            <button type="button" class="btn ghost" id="add-custom">Add your own</button>
+            <select id="preset" aria-label="Add an appliance"><option value="">Add an appliance</option></select>
+            <button type="button" class="btn" id="add-custom"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add your own</button>
           </div>
           <p class="totals" id="totals"></p>
-        </fieldset>
+        </section>
 
-        <fieldset>
-          <legend>Battery and sunshine</legend>
-          <div class="grid2">
+        <!-- 3. Battery and panels -->
+        <section class="step" aria-labelledby="s3">
+          <div class="step-head"><h2 id="s3"><span class="n">3</span>Battery and panels</h2></div>
+          <div class="fields">
             <div class="field">
-              <label for="chemistry">Battery type</label>
-              <select id="chemistry">
-                <option value="lifepo4">Lithium (LiFePO4)</option>
-                <option value="leadacid">Lead-acid, AGM or gel</option>
-              </select>
-              <p class="note">Lead-acid batteries can only use about half their capacity, so you need about twice as many.</p>
+              <span class="lbl" id="chem-label">Battery type</span>
+              <div class="seg" role="radiogroup" aria-labelledby="chem-label">
+                <div><input type="radio" name="chem" id="chem-li" value="lifepo4"><label for="chem-li">Lithium (LiFePO4)</label></div>
+                <div><input type="radio" name="chem" id="chem-pb" value="leadacid"><label for="chem-pb">Lead-acid</label></div>
+              </div>
+              <p class="note">Lead-acid, AGM and gel can only use about half their capacity, so you need about twice as much</p>
             </div>
             <div class="field">
-              <label for="city">Where are you?</label>
-              <select id="city"></select>
-              <p class="note" id="city-note"></p>
-            </div>
-            <div class="field">
-              <label for="sun">Peak sun hours in your worst month</label>
-              <input type="number" id="sun" min="1" max="8" step="0.01" inputmode="decimal">
-              <p class="note">Filled in from your city. Change it if you know better.</p>
-            </div>
-            <div class="field">
-              <label for="panel">Panel size</label>
+              <label class="lbl" for="panel">Panel size</label>
               <select id="panel">
+                <option value="200">200 W</option>
                 <option value="300">300 W</option>
                 <option value="400">400 W</option>
                 <option value="450">450 W</option>
-                <option value="550" selected>550 W</option>
+                <option value="550">550 W</option>
+                <option value="600">600 W</option>
               </select>
-            </div>
-            <div class="field" id="autonomy-field" hidden>
-              <label for="autonomy">Days without sun the battery must cover</label>
-              <input type="number" id="autonomy" min="1" max="7" step="1" value="2" inputmode="numeric">
-              <p class="note">2–3 days is common for homes with no grid.</p>
+              <p class="note">Check what your local shops stock</p>
             </div>
           </div>
-        </fieldset>
-      </form>
+        </section>
+      </div>
 
       <aside class="result" aria-labelledby="result-title">
-        <h2 id="result-title">What you need</h2>
+        <h2 id="result-title" tabindex="-1">What this home needs</h2>
         <p class="for" id="result-for"></p>
-        <div aria-live="polite" id="result-items"></div>
-        <p class="alert" id="alerts"></p>
-        <p class="estimate"><strong>Preliminary estimate.</strong> Have a qualified installer check the design before you buy. An undersized system can overheat cables and damage batteries.</p>
+        <div id="specs" aria-live="polite"></div>
+        <ul class="alerts" id="alerts"></ul>
+        <p class="estimate"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Preliminary estimate.</b> Have a qualified installer check the design before you buy. An undersized system can overheat cables and damage batteries.</span></p>
         <div class="actions">
-          <button type="button" class="btn" id="share">Copy link to this result</button>
-          <button type="button" class="btn ghost" id="reset">Start again</button>
+          <button type="button" class="btn primary" id="share"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
+          <button type="button" class="btn" id="show-working" aria-expanded="false" aria-controls="working">Show the working</button>
         </div>
         <p class="status" id="status" role="status"></p>
-        <details>
-          <summary>Show the working</summary>
-          <ol class="working" id="working"></ol>
-        </details>
+        <ol class="working" id="working" hidden></ol>
       </aside>
     </div>
   </main>
+
+  <footer class="site"><div class="wrap">
+    <p><strong>Does a result look wrong?</strong> Installers and solar owners, <a href="https://github.com/omotereolamide201/solar-sizer/issues/new">tell me on GitHub</a> or reply where you found this link. The rules are drafts and will change.</p>
+    <p>Sun data from the NASA Langley Research Center POWER Project, monthly averages 2001–2025. Place search by Open-Meteo, using GeoNames data. Your appliance list stays in your browser and in the links you share. Appliance watts are typical figures, so check the label on yours. Free and open source under the MIT License.</p>
+  </div></footer>
 
   <div class="peek" id="peek" data-hidden="false">
     <span id="peek-text"></span>
     <button type="button" id="peek-link">See result</button>
   </div>
 
-  <footer class="wrap site">
-    <p><strong>Does a result look wrong?</strong> Installers and solar owners: <a href="https://github.com/omotereolamide201/solar-sizer/issues/new">tell me on GitHub</a>, or reply where you found this link. The rules and defaults are drafts and will change.</p>
-    <p>Sun data: NASA Langley Research Center POWER Project, monthly averages 2001–2025. Appliance watts are typical figures; check the label on yours. Free and open source under the MIT License.</p>
-  </footer>
-
   <script type="module">
     import { sizeSystem } from './src/core.js';
-    import { APPLIANCES, EXAMPLE } from './src/appliances.js';
+    import { APPLIANCE_GROUPS, APPLIANCES, EXAMPLE } from './src/appliances.js';
     import { CITIES } from './src/sun-hours.js';
+    import { summarize, fetchSunHours, searchPlaces, MONTHS } from './src/sun.js';
 
     const $ = (id) => document.getElementById(id);
-    const fmt = (n, dp = 0) => Number(n).toLocaleString('en', { maximumFractionDigits: dp, minimumFractionDigits: dp });
+    const nfCache = new Map();
+    const fmt = (n, dp = 0) => {
+      const key = dp;
+      if (!nfCache.has(key)) nfCache.set(key, new Intl.NumberFormat(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp }));
+      return nfCache.get(key).format(n);
+    };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
+    const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+    const lang = (navigator.language || 'en').slice(0, 2);
 
-    // ---- State -------------------------------------------------------------
-    const defaultState = () => ({
-      mode: 'backup',
-      chemistry: 'lifepo4',
-      city: 'Lagos',
-      sun: CITIES.find((c) => c.city === 'Lagos').worst,
-      panel: 550,
-      autonomy: 2,
+    // ---- State ---------------------------------------------------------------
+    const cityPlace = (c) => ({ name: c.city, detail: c.country, lat: c.lat, lon: c.lon, months: c.months });
+    const lagos = cityPlace(CITIES.find((c) => c.city === 'Lagos'));
+
+    const defaults = () => ({
+      mode: 'backup', chemistry: 'lifepo4', panel: 550, autonomy: 2, outage: 12,
+      place: lagos, basis: 'worst', manualSun: null,
       items: EXAMPLE.map((a) => ({ ...a })),
     });
+    let state = fromHash() ?? defaults();
+    let loading = null; // { name } while fetching sun data
 
-    let state = loadFromHash() ?? defaultState();
-
-    // ---- Set up controls ---------------------------------------------------
-    for (const a of APPLIANCES) {
-      const o = document.createElement('option');
-      o.value = a.name;
-      o.textContent = `${a.name} (${a.watts} W)`;
-      $('preset').append(o);
+    const sunInfo = () => (state.place ? summarize(state.place.months) : null);
+    function sunHours() {
+      if (state.manualSun) return { value: state.manualSun, label: 'your own figure', month: -1 };
+      const s = sunInfo();
+      if (!s) return { value: 4, label: 'an assumed 4 sun hours', month: -1 };
+      return state.basis === 'annual'
+        ? { value: s.annual, label: 'the yearly average sun', month: -1 }
+        : { value: s.worst, label: `${s.worstMonth} sun`, month: s.worstIndex };
     }
 
-    const countries = [...new Set(CITIES.map((c) => c.country))];
-    for (const country of countries) {
-      const g = document.createElement('optgroup');
-      g.label = country;
-      for (const c of CITIES.filter((x) => x.country === country)) {
+    // ---- Controls set-up -----------------------------------------------------
+    for (const g of APPLIANCE_GROUPS) {
+      const og = document.createElement('optgroup');
+      og.label = g.group;
+      for (const a of g.items) {
         const o = document.createElement('option');
-        o.value = c.city;
-        o.textContent = c.city;
-        g.append(o);
+        o.value = a.name;
+        o.textContent = `${a.name}, ${fmt(a.watts)} W`;
+        og.append(o);
       }
-      $('city').append(g);
+      $('preset').append(og);
     }
-    const other = document.createElement('option');
-    other.value = '';
-    other.textContent = 'Somewhere else (enter sun hours)';
-    $('city').append(other);
 
-    // ---- Render ------------------------------------------------------------
-    function renderInputs() {
+    // ---- Location: search, list, NASA lookup ---------------------------------
+    const input = $('place-input');
+    const list = $('place-list');
+    let options = [];
+    let active = -1;
+    let searchTimer = 0;
+    let searchAbort = null;
+
+    function openList(items, note = '') {
+      options = items;
+      active = items.length ? 0 : -1;
+      list.innerHTML = items.map((p, i) =>
+        `<li role="option" id="opt-${i}" aria-selected="${i === active}" data-i="${i}">
+           <span>${esc(p.name)}</span><small>${esc(p.detail || '')}</small></li>`).join('')
+        + (note ? `<li class="note" role="presentation">${esc(note)}</li>` : '');
+      list.hidden = !items.length && !note;
+      input.setAttribute('aria-expanded', String(!list.hidden));
+      input.setAttribute('aria-activedescendant', active >= 0 ? `opt-${active}` : '');
+    }
+    function closeList() {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+    function moveActive(d) {
+      if (!options.length) return;
+      active = (active + d + options.length) % options.length;
+      list.querySelectorAll('[role="option"]').forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+      input.setAttribute('aria-activedescendant', `opt-${active}`);
+      list.querySelector(`#opt-${active}`)?.scrollIntoView({ block: 'nearest' });
+    }
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim();
+      clearTimeout(searchTimer);
+      searchAbort?.abort();
+      if (q.length < 2) { closeList(); return; }
+      const f = fold(q);
+      const local = CITIES.filter((c) => fold(c.city).startsWith(f) || fold(c.country).startsWith(f)).slice(0, 6).map(cityPlace);
+      openList(local, 'Searching…');
+      searchTimer = setTimeout(async () => {
+        searchAbort = new AbortController();
+        try {
+          const found = await searchPlaces(q, { signal: searchAbort.signal, language: lang });
+          const merged = [...local];
+          for (const p of found) {
+            if (!merged.some((m) => fold(m.name) === fold(p.name) && Math.abs(m.lat - p.lat) < 0.3 && Math.abs(m.lon - p.lon) < 0.3)) merged.push(p);
+          }
+          openList(merged.slice(0, 8), merged.length ? '' : 'No places found. Check the spelling, or enter sun hours yourself below');
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+          openList(local, local.length ? 'Offline: showing built-in cities only' : 'Place search is unavailable. Use your location, or enter sun hours yourself below');
+        }
+      }, 250);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden && options.length) openList(options); else moveActive(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+      else if (e.key === 'Enter') { if (!list.hidden && active >= 0) { e.preventDefault(); choose(options[active]); } }
+      else if (e.key === 'Escape') { closeList(); }
+    });
+    input.addEventListener('blur', () => setTimeout(closeList, 150));
+    list.addEventListener('mousedown', (e) => {
+      const li = e.target.closest('[role="option"]');
+      if (li) { e.preventDefault(); choose(options[Number(li.dataset.i)]); }
+    });
+
+    async function choose(p) {
+      closeList();
+      input.value = '';
+      if (p.months) { setPlace(p); return; }
+      await lookup(p);
+    }
+
+    async function lookup(p) {
+      loading = p;
+      renderPlace();
+      try {
+        const months = await fetchSunHours(p.lat, p.lon);
+        loading = null;
+        setPlace({ ...p, months });
+      } catch {
+        loading = null;
+        renderPlace(`Couldn't get NASA sun data for ${p.name}. Check your connection and try again, pick a nearby city, or enter sun hours yourself.`);
+      }
+    }
+
+    function setPlace(p) {
+      state.place = p;
+      state.manualSun = null;
+      // Far north or south, the darkest month is too dark to size for.
+      state.basis = summarize(p.months).darkWinter ? 'annual' : 'worst';
+      renderLocation();
+      update();
+    }
+
+    $('locate').addEventListener('click', () => {
+      if (!navigator.geolocation) { renderPlace('Your browser cannot share its location. Search for your town instead.'); return; }
+      $('place-state').classList.remove('err');
+      $('place-state').textContent = 'Asking your browser for your location…';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude: lat, longitude: lon } = pos.coords;
+          lookup({ name: 'Your location', detail: `${fmt(lat, 2)}°, ${fmt(lon, 2)}°`, lat, lon });
+        },
+        () => renderPlace('Location was not shared. Search for your town instead.'),
+        { timeout: 15000, maximumAge: 600000 },
+      );
+    });
+
+    // ---- Render: location ----------------------------------------------------
+    function renderPlace(error = '') {
+      const st = $('place-state');
+      st.classList.toggle('err', Boolean(error));
+      if (loading) {
+        $('place-name').innerHTML = `${esc(loading.name)}${loading.detail ? `<small>, ${esc(loading.detail)}</small>` : ''}`;
+        st.textContent = 'Getting sun data from NASA…';
+        $('chart').classList.add('dim');
+        return;
+      }
+      $('chart').classList.toggle('dim', Boolean(state.manualSun));
+      const p = state.place;
+      $('place-name').innerHTML = p ? `${esc(p.name)}${p.detail ? `<small>, ${esc(p.detail)}</small>` : ''}` : 'No place chosen';
+      st.textContent = error || '';
+    }
+
+    function renderChart() {
+      const chart = $('chart');
+      const s = sunInfo();
+      if (!s) { chart.innerHTML = ''; return; }
+      const top = Math.max(1, ...s.months) * 1.1;
+      const sun = sunHours();
+      chart.innerHTML = s.months.map((v, i) => `
+        <div class="col" title="${MONTHS[i]}: ${fmt(v, 2)} sun hours">
+          <div class="bar${i === sun.month ? ' on' : ''}" style="transform:scaleY(${Math.max(0.02, v / top)})"></div>
+          <span class="m${i === sun.month ? ' on' : ''}">${MONTHS[i][0]}</span>
+        </div>`).join('')
+        + (state.basis === 'annual' && !state.manualSun
+          ? `<div class="avg" style="bottom:calc(20px + (100% - 36px) * ${s.annual / top})"><span>${fmt(s.annual, 2)}</span></div>` : '');
+      const lo = s.months.indexOf(Math.min(...s.months));
+      const hi = s.months.indexOf(Math.max(...s.months));
+      chart.setAttribute('aria-label', `Peak sun hours by month, from ${fmt(s.months[lo], 2)} in ${MONTHS[lo]} to ${fmt(s.months[hi], 2)} in ${MONTHS[hi]}. Yearly average ${fmt(s.annual, 2)}.`);
+    }
+
+    function renderLocation() {
+      renderPlace();
+      renderChart();
+      const s = sunInfo();
+      document.querySelector(`input[name="basis"][value="${state.basis}"]`).checked = true;
+      $('basis-worst-label').textContent = s ? `The darkest month, ${s.worstMonth}` : 'The darkest month';
+      $('basis-note').textContent = state.manualSun
+        ? `Using your figure of ${fmt(state.manualSun, 2)} sun hours a day.`
+        : !s ? ''
+        : state.basis === 'worst'
+          ? `${fmt(s.worst, 2)} sun hours a day. The panels refill the battery from sun alone even in ${s.worstMonth}, the safest choice where the grid is weak.`
+          : `${fmt(s.annual, 2)} sun hours a day. A smaller array, but in darker months expect to top up from the grid or a generator.`;
+      const warn = $('dark-warn');
+      warn.hidden = !(s && s.darkWinter && !state.manualSun);
+      if (!warn.hidden) {
+        warn.textContent = `In ${s.worstMonth} this place gets ${s.worst < 0.05 ? 'almost no sun' : `only ${fmt(s.worst, 2)} sun hours a day`}, too little for solar alone. `
+          + (state.basis === 'worst'
+            ? 'Sizing for that month gives a very large array. Most homes here size for the yearly average.'
+            : 'Plan on the grid or a generator in the darkest months.');
+      }
+      $('sun').value = state.manualSun ?? '';
+      if (state.manualSun) $('manual').open = true;
+    }
+
+    document.querySelectorAll('input[name="basis"]').forEach((el) => el.addEventListener('change', () => {
+      state.basis = el.value; state.manualSun = null; renderLocation(); update();
+    }));
+    $('sun').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      state.manualSun = v >= 0.5 && v <= 9 ? v : null;
+      renderPlace(); renderChart();
+      $('basis-note').textContent = state.manualSun ? `Using your figure of ${fmt(state.manualSun, 2)} sun hours a day.` : '';
+      $('dark-warn').hidden = true;
+      update();
+    });
+    $('sun-clear').addEventListener('click', () => { state.manualSun = null; $('manual').open = false; renderLocation(); update(); });
+
+    // ---- Render: appliances --------------------------------------------------
+    function renderSetup() {
       document.querySelector(`input[name="mode"][value="${state.mode}"]`).checked = true;
-      $('chemistry').value = state.chemistry;
-      $('city').value = state.city;
-      $('sun').value = state.sun;
+      document.querySelector(`input[name="chem"][value="${state.chemistry}"]`).checked = true;
       $('panel').value = String(state.panel);
+      $('outage').value = state.outage;
       $('autonomy').value = state.autonomy;
+      $('outage-field').hidden = state.mode !== 'backup';
       $('autonomy-field').hidden = state.mode !== 'offgrid';
-      $('hours-hint').innerHTML = state.mode === 'offgrid'
-        ? 'For each appliance, enter the hours it runs <strong>per day</strong>. For fridges and freezers, count about half the day, because the motor switches on and off.'
-        : 'For each appliance, enter the hours it runs <strong>while the grid is off</strong>. For fridges and freezers, count about half the outage, because the motor switches on and off.';
-      const city = CITIES.find((c) => c.city === state.city);
-      $('city-note').textContent = city
-        ? `Worst month: ${city.worstMonth}, ${city.worst} sun hours (yearly average ${city.annual}).`
-        : 'Enter your own figure below.';
-      renderRows();
+      $('hours-hint').textContent = state.mode === 'offgrid'
+        ? 'Enter the hours each appliance runs in a day. For fridges and freezers, count about a third to half the day, because the motor switches on and off.'
+        : 'Enter the hours each appliance runs while the power is off. For fridges and freezers, count about half the outage, because the motor switches on and off.';
     }
 
     function renderRows() {
       const box = $('rows');
-      box.querySelectorAll('.row').forEach((r) => r.remove());
+      if (!state.items.length) {
+        box.innerHTML = '<p class="empty">No appliances yet. Add what you run when the power is off, starting with the ones you can\'t do without.</p>';
+        return;
+      }
+      box.innerHTML = '';
       state.items.forEach((item, i) => {
         const row = document.createElement('div');
-        row.className = 'row';
+        row.className = 'item grid-row';
         row.innerHTML = `
-          <div class="name-cell"><span class="lbl">Appliance</span><input type="text" aria-label="Appliance ${i + 1} name" data-k="name"></div>
+          <div class="name-cell"><span class="lbl">Appliance</span><input type="text" aria-label="Appliance ${i + 1} name" data-k="name" placeholder="Name">
+            ${item.surge > 1 ? `<div class="motor">Motor, starts at about ${fmt(item.surge, item.surge % 1 ? 1 : 0)}× its power</div>` : ''}</div>
           <div><span class="lbl">Watts each</span><input type="number" min="0" step="1" inputmode="decimal" aria-label="Watts each" data-k="watts"></div>
           <div><span class="lbl">How many</span><input type="number" min="0" step="1" inputmode="numeric" aria-label="How many" data-k="qty"></div>
           <div><span class="lbl">Hours</span><input type="number" min="0" max="24" step="0.5" inputmode="decimal" aria-label="Hours used" data-k="hours"></div>
-          <button type="button" class="remove" aria-label="Remove ${escapeAttr(item.name)}">×</button>
-          ${item.surge > 1 ? `<div class="motor">Motor: needs about ${item.surge}× its power for a moment when it starts.</div>` : ''}`;
-        row.querySelectorAll('input').forEach((input) => {
-          input.value = item[input.dataset.k];
-          input.addEventListener('input', () => {
-            const k = input.dataset.k;
-            item[k] = k === 'name' ? input.value : input.value === '' ? '' : Number(input.value);
+          <div class="row-wh" data-wh></div>
+          <button type="button" class="icon-btn" aria-label="Remove ${esc(item.name || 'appliance')}">${icon('x')}</button>`;
+        row.querySelectorAll('input').forEach((el) => {
+          el.value = item[el.dataset.k];
+          el.addEventListener('input', () => {
+            const k = el.dataset.k;
+            item[k] = k === 'name' ? el.value : el.value === '' ? '' : Number(el.value);
             update();
           });
         });
-        row.querySelector('.remove').addEventListener('click', () => {
+        row.querySelector('.icon-btn').addEventListener('click', () => {
           state.items.splice(i, 1);
-          renderRows();
-          update();
-          $('preset').focus();
+          renderRows(); update();
+          (box.querySelectorAll('.icon-btn')[Math.min(i, state.items.length - 1)] ?? $('preset')).focus();
         });
         box.append(row);
       });
     }
 
+    function renderRowFigures() {
+      const limit = state.mode === 'backup' ? Number(state.outage) || 24 : 24;
+      $('rows').querySelectorAll('.item').forEach((row, i) => {
+        const a = state.items[i];
+        const wh = (Number(a.watts) || 0) * (Number(a.qty) || 0) * Math.min(24, Number(a.hours) || 0);
+        row.querySelector('[data-wh]').textContent = `${fmt(wh)} Wh`;
+        const over = state.mode === 'backup' && Number(a.hours) > limit;
+        const hrs = row.querySelector('input[data-k="hours"]');
+        hrs.classList.toggle('over', over);
+        row.querySelector('.over-note')?.remove();
+        if (over) row.insertAdjacentHTML('beforeend', `<div class="over-note">More hours than the ${fmt(limit)}-hour outage</div>`);
+      });
+    }
+
+    // ---- Render: result ------------------------------------------------------
+    function kitPanels(n) {
+      const shown = Math.min(n, 24);
+      return `<div class="kit" aria-hidden="true">${'<span class="pv"></span>'.repeat(shown)}${n > shown ? `<span class="more">+${n - shown}</span>` : ''}</div>`;
+    }
+    function kitBatteries(b) {
+      const series = b.series || 1, parallel = b.parallel || b.count;
+      const strings = Math.min(parallel, 6);
+      const row = '<span class="bat"></span>'.repeat(Math.min(series, 8));
+      return `<div class="kit" aria-hidden="true"><div class="strings">${`<div class="string">${row}</div>`.repeat(strings)}</div>${parallel > strings ? `<span class="more">+${parallel - strings} more rows</span>` : ''}</div>`;
+    }
+
     function renderResult() {
+      const sun = sunHours();
       const r = sizeSystem(state.items, {
-        mode: state.mode,
-        chemistry: state.chemistry,
-        sunHours: Number(state.sun) > 0 ? Number(state.sun) : 1,
-        panelWatts: Number(state.panel),
-        autonomyDays: Number(state.autonomy) || 1,
+        mode: state.mode, chemistry: state.chemistry, sunHours: sun.value,
+        panelWatts: Number(state.panel), autonomyDays: Number(state.autonomy) || 1,
       });
       const { load, inverter, battery, array, controller } = r;
+      const placeName = state.place ? state.place.name : 'your location';
 
       $('totals').innerHTML = load.rows.length
-        ? `<strong>${fmt(load.energyWh)} Wh</strong> ${state.mode === 'offgrid' ? 'per day' : 'during the outage'}. <strong>${fmt(load.runningW)} W</strong> if everything is on at once.`
-        : 'Add at least one appliance.';
+        ? `<span><b>${fmt(load.energyWh)} Wh</b> ${state.mode === 'offgrid' ? 'a day' : 'during the outage'}</span><span><b>${fmt(load.runningW)} W</b> if everything is on at once</span>`
+        : '';
 
-      const city = CITIES.find((c) => c.city === state.city);
-      $('result-for').textContent = `${load.rows.length} appliance types, ${fmt(load.energyWh)} Wh, ${city ? city.city : 'your location'}, ${state.chemistry === 'lifepo4' ? 'lithium' : 'lead-acid'} battery`;
+      const situation = state.mode === 'offgrid'
+        ? `No grid, ${fmt(state.autonomy)} ${Number(state.autonomy) === 1 ? 'day' : 'days'} of storage`
+        : `A ${fmt(Number(state.outage) || 0)}-hour outage`;
+      $('result-for').innerHTML = `${situation} in ${esc(placeName)}<br><span class="mark" aria-hidden="true"></span>Sized for ${esc(sun.label)}, ${fmt(sun.value, 2)} hours`;
 
       if (!load.rows.length) {
-        $('result-items').innerHTML = '<p class="why">Add your appliances to see a result.</p>';
-        $('alerts').textContent = '';
+        $('specs').innerHTML = '<p class="why" style="padding:16px 0">Add your appliances to see what you need.</p>';
+        $('alerts').innerHTML = '';
         $('working').innerHTML = '';
         $('peek-text').textContent = 'Add appliances to see a result';
-        return r;
+        return;
       }
 
       const b = battery.build;
+      const chemName = state.chemistry === 'lifepo4' ? 'lithium' : 'lead-acid';
       const batteryText = b.series > 1
-        ? `${b.count} × ${b.unit} (${b.series} in series × ${b.parallel} in parallel)`
-        : `${b.count} × ${b.unit}`;
+        ? `${b.count} × ${b.unit} ${chemName}, ${b.series} in series × ${b.parallel} in parallel`
+        : `${b.count} × ${b.unit} ${chemName}`;
 
-      $('result-items').innerHTML = `
-        <div class="item"><div class="part">Inverter</div>
-          <div class="size">${inverter.tooLarge ? 'Over 15 kVA' : `<mark>${inverter.kva} kVA</mark>, ${inverter.volts} V`}</div>
-          <div class="why">${fmt(load.runningW)} W of loads plus margin${load.largestMotor ? `; ${fmt(inverter.surgeNeededW)} W when the ${escapeHtml(load.largestMotor)} starts` : ''}</div></div>
-        <div class="item"><div class="part">Battery</div>
-          <div class="size"><mark>${fmt(b.kWh, 2)} kWh</mark></div>
-          <div class="why">${batteryText}. ${fmt(battery.neededWh)} Wh needed.</div></div>
-        <div class="item"><div class="part">Solar panels</div>
-          <div class="size"><mark>${array.panels} × ${array.panelWatts} W</mark></div>
-          <div class="why">${fmt(array.totalW)} W, enough to refill the battery from sun alone in your worst month</div></div>
-        <div class="item"><div class="part">Charge controller</div>
-          <div class="size">${controller.multiple ? 'More than 150 A' : `<mark>${controller.amps} A</mark> MPPT`}</div>
-          <div class="why">Or a hybrid inverter with at least ${fmt(controller.neededA)} A of solar charging</div></div>`;
+      $('specs').innerHTML = `
+        <div class="spec">${icon('zap')}<div>
+          <div class="part">Inverter</div>
+          <div class="fig">${inverter.tooLarge ? 'Over 15 kVA' : `${fmt(inverter.kva, inverter.kva % 1 ? 1 : 0)} kVA<small>${inverter.volts} V</small>`}</div>
+          <div class="why">${inverter.tooLarge ? '' : `${fmt(inverter.watts)} W continuous. `}Loads of ${fmt(load.runningW)} W plus a 25% margin${load.largestMotor ? `; ${fmt(inverter.surgeNeededW)} W while the ${esc(lower(load.largestMotor))} starts` : ''}</div>
+        </div></div>
+        <div class="spec">${icon('battery')}<div>
+          <div class="part">Battery</div>
+          <div class="fig">${fmt(b.kWh, 2)} kWh</div>
+          <div class="why">${esc(batteryText)}. Needs ${fmt(battery.neededWh)} Wh</div>
+          ${kitBatteries(b)}
+        </div></div>
+        <div class="spec">${icon('sun')}<div>
+          <div class="part">Solar panels</div>
+          <div class="fig">${array.panels} × ${fmt(array.panelWatts)} W</div>
+          <div class="why">${fmt(array.totalW)} W in total, enough to refill the battery each day from ${esc(sun.label)}</div>
+          ${kitPanels(array.panels)}
+        </div></div>
+        <div class="spec">${icon('gauge')}<div>
+          <div class="part">Charge controller</div>
+          <div class="fig">${controller.multiple ? 'Over 150 A' : `${controller.amps} A`}<small>MPPT</small></div>
+          <div class="why">Or a hybrid inverter with at least ${fmt(controller.neededA)} A of solar charging</div>
+        </div></div>`;
 
       const alerts = [];
-      if (inverter.tooLarge) alerts.push('This load is bigger than common home inverters. Talk to an installer about a larger or split system.');
-      if (inverter.surgeLimited) alerts.push(`The ${load.largestMotor} start-up current needs a bigger inverter than the running load alone.`);
+      if (inverter.tooLarge) alerts.push('This load is bigger than common home inverters. Ask an installer about a larger or split system.');
+      if (inverter.surgeLimited) alerts.push(`The ${lower(load.largestMotor)} needs a bigger inverter to start than the running load alone.`);
       if (controller.multiple) alerts.push('This array needs more than one charge controller, or a higher system voltage.');
-      if (state.chemistry === 'leadacid' && battery.build.count > 8) alerts.push('That is a lot of lead-acid batteries. Lithium may cost less over its life and take far less space.');
-      $('alerts').textContent = alerts.join(' ');
-
-      $('peek-text').innerHTML = `<strong>${inverter.tooLarge ? 'Over 15 kVA' : inverter.kva + ' kVA'}</strong>, <strong>${fmt(b.kWh, 2)} kWh</strong> battery, <strong>${array.panels} panels</strong>`;
+      if (state.chemistry === 'leadacid' && b.count > 8) alerts.push('That is a lot of lead-acid batteries. Lithium may cost less over its life and takes far less space.');
+      if (array.panels > 30) alerts.push('That is a very large array for a home. Check the hours you entered, or size for the yearly average sun.');
+      $('alerts').innerHTML = alerts.map((t) => `<li>${esc(t)}</li>`).join('');
 
       const a = r.assumptions;
       $('working').innerHTML = [
-        `<b>Energy:</b> ${load.rows.map((x) => `${escapeHtml(x.name)} ${x.watts} W × ${x.qty} × ${x.hours} h`).join(' + ')} = ${fmt(load.energyWh)} Wh.`,
-        `<b>Inverter:</b> ${fmt(load.runningW)} W × ${a.margin} margin = ${fmt(inverter.continuousNeededW)} W continuous. Start-up need ${fmt(inverter.surgeNeededW)} W; inverters are assumed to handle ${a.surgeCapacity}× their rating for a moment. ${inverter.tooLarge ? '' : `${inverter.kva} kVA × ${a.powerFactor} power factor = ${fmt(inverter.watts)} W.`}`,
-        `<b>System voltage:</b> ${inverter.volts} V, from the larger of inverter and panel power (up to 1,000 W: 12 V; up to 3,000 W: 24 V; above: 48 V).`,
-        `<b>Battery:</b> ${fmt(load.energyWh)} Wh${battery.days > 1 ? ` × ${battery.days} days` : ''} ÷ (${Math.round(a.dod * 100)}% usable × ${Math.round(a.efficiency * 100)}% efficiency) = ${fmt(battery.neededWh)} Wh, or ${fmt(battery.neededAh)} Ah at ${inverter.volts} V.`,
-        `<b>Panels:</b> ${fmt(load.energyWh)} Wh ÷ (${a.sunHours} sun hours × ${a.performanceRatio} for heat, dust and wiring losses) = ${fmt(array.neededW)} W, rounded up to ${array.panels} × ${array.panelWatts} W.`,
-        `<b>Charge controller:</b> ${fmt(array.totalW)} W ÷ ${inverter.volts} V × ${a.margin} = ${fmt(controller.neededA)} A.`,
-      ].map((t) => `<li>${t}</li>`).join('');
-      return r;
+        ['Energy', `${load.rows.map((x) => `${esc(x.name || 'Appliance')} ${fmt(x.watts)} W × ${fmt(x.qty)} × ${fmt(x.hours, x.hours % 1 ? 1 : 0)} h`).join(' + ')} = ${fmt(load.energyWh)} Wh`],
+        ['Inverter', `${fmt(load.runningW)} W × ${a.margin} margin = ${fmt(inverter.continuousNeededW)} W continuous. Start-up need ${fmt(inverter.surgeNeededW)} W, assuming an inverter can briefly supply ${a.surgeCapacity}× its rating.${inverter.tooLarge ? '' : ` ${inverter.kva} kVA × ${a.powerFactor} power factor = ${fmt(inverter.watts)} W.`}`],
+        ['System voltage', `${inverter.volts} V, from the larger of inverter and panel power: up to 1,000 W is 12 V, up to 3,000 W is 24 V, above that 48 V`],
+        ['Battery', `${fmt(load.energyWh)} Wh${battery.days > 1 ? ` × ${battery.days} days` : ''} ÷ (${Math.round(a.dod * 100)}% usable × ${Math.round(a.efficiency * 100)}% efficiency) = ${fmt(battery.neededWh)} Wh, or ${fmt(battery.neededAh)} Ah at ${inverter.volts} V`],
+        ['Panels', `${fmt(load.energyWh)} Wh ÷ (${fmt(sun.value, 2)} sun hours × ${a.performanceRatio} for heat, dust and wiring losses) = ${fmt(array.neededW)} W, rounded up to ${array.panels} × ${fmt(array.panelWatts)} W`],
+        ['Charge controller', `${fmt(array.totalW)} W ÷ ${inverter.volts} V × ${a.margin} = ${fmt(controller.neededA)} A`],
+      ].map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join('');
+
+      $('peek-text').innerHTML = `<span class="num">${inverter.tooLarge ? '15+' : fmt(inverter.kva, inverter.kva % 1 ? 1 : 0)} kVA</span>, <span class="num">${fmt(b.kWh, 2)} kWh</span>, <span class="num">${array.panels}</span> panels`;
     }
 
     function update() {
+      renderRowFigures();
       renderResult();
-      history.replaceState(null, '', `#${encodeState()}`);
+      history.replaceState(null, '', `#${toHash()}`);
     }
 
-    // ---- Events ------------------------------------------------------------
-    document.querySelectorAll('input[name="mode"]').forEach((el) =>
-      el.addEventListener('change', () => { state.mode = el.value; renderInputs(); update(); }));
-    $('chemistry').addEventListener('change', (e) => { state.chemistry = e.target.value; update(); });
+    // ---- Events --------------------------------------------------------------
+    document.querySelectorAll('input[name="mode"]').forEach((el) => el.addEventListener('change', () => { state.mode = el.value; renderSetup(); update(); }));
+    document.querySelectorAll('input[name="chem"]').forEach((el) => el.addEventListener('change', () => { state.chemistry = el.value; update(); }));
     $('panel').addEventListener('change', (e) => { state.panel = Number(e.target.value); update(); });
-    $('autonomy').addEventListener('input', (e) => { state.autonomy = Number(e.target.value) || 1; update(); });
-    $('sun').addEventListener('input', (e) => { state.sun = e.target.value === '' ? '' : Number(e.target.value); update(); });
-    $('city').addEventListener('change', (e) => {
-      state.city = e.target.value;
-      const c = CITIES.find((x) => x.city === state.city);
-      if (c) state.sun = c.worst;
-      renderInputs();
-      update();
-      if (!c) $('sun').focus();
-    });
+    $('outage').addEventListener('input', (e) => { state.outage = Math.min(24, Math.max(1, Number(e.target.value) || 12)); update(); });
+    $('autonomy').addEventListener('input', (e) => { state.autonomy = Math.min(7, Math.max(1, Number(e.target.value) || 1)); update(); });
     $('preset').addEventListener('change', (e) => {
       const p = APPLIANCES.find((a) => a.name === e.target.value);
       if (!p) return;
-      state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: p.hours, surge: p.surge });
+      const cap = state.mode === 'backup' ? Math.min(p.hours, state.outage) : p.hours;
+      state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: cap, surge: p.surge });
       e.target.value = '';
-      renderRows();
-      update();
-      $('rows').querySelector('.row:last-child input[data-k="hours"]').focus();
+      renderRows(); update();
+      $('rows').querySelector('.item:last-child input[data-k="qty"]').focus();
     });
     $('add-custom').addEventListener('click', () => {
       state.items.push({ name: '', watts: '', qty: 1, hours: '', surge: 1 });
-      renderRows();
-      update();
-      $('rows').querySelector('.row:last-child input[data-k="name"]').focus();
+      renderRows(); update();
+      $('rows').querySelector('.item:last-child input[data-k="name"]').focus();
     });
-    $('reset').addEventListener('click', () => {
-      state = defaultState();
-      renderInputs();
-      update();
-      $('status').textContent = 'Back to the example home.';
+    $('example').addEventListener('click', () => { state.items = EXAMPLE.map((a) => ({ ...a })); renderRows(); update(); $('status').textContent = ''; });
+    $('clear').addEventListener('click', () => { state.items = []; renderRows(); update(); $('preset').focus(); });
+    $('show-working').addEventListener('click', (e) => {
+      const w = $('working');
+      w.hidden = !w.hidden;
+      e.currentTarget.setAttribute('aria-expanded', String(!w.hidden));
+      e.currentTarget.textContent = w.hidden ? 'Show the working' : 'Hide the working';
     });
     $('share').addEventListener('click', async () => {
       try {
@@ -503,67 +845,74 @@
         $('status').textContent = 'Copy the address from your browser bar to share this result.';
       }
     });
+    $('peek-link').addEventListener('click', () => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelector('.result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      $('result-title').focus({ preventScroll: true });
+    });
+    new IntersectionObserver(([e]) => { $('peek').dataset.hidden = String(e.isIntersecting); })
+      .observe(document.querySelector('.result'));
 
-    // ---- Share links: state lives in the URL hash, never sent to a server ---
-    function encodeState() {
-      const compact = {
-        m: state.mode === 'offgrid' ? 'o' : 'b',
-        c: state.chemistry === 'leadacid' ? 'l' : 'f',
-        y: state.city, s: state.sun, p: state.panel, d: state.autonomy,
+    // ---- Share links: everything lives in the URL hash, never on a server -----
+    function toHash() {
+      const p = state.place;
+      return encodeURIComponent(JSON.stringify({
+        v: 2,
+        m: state.mode === 'offgrid' ? 'o' : 'b', c: state.chemistry === 'leadacid' ? 'l' : 'f',
+        p: state.panel, d: state.autonomy, o: state.outage, b: state.basis === 'annual' ? 'a' : 'w', u: state.manualSun,
+        l: p ? [p.name, p.detail || '', Number(p.lat.toFixed(3)), Number(p.lon.toFixed(3)), p.months] : null,
         i: state.items.map((a) => [a.name, a.watts, a.qty, a.hours, a.surge]),
-      };
-      return encodeURIComponent(JSON.stringify(compact));
+      }));
     }
 
-    function loadFromHash() {
+    function fromHash() {
       if (location.hash.length < 2) return null;
       try {
         const c = JSON.parse(decodeURIComponent(location.hash.slice(1)));
         if (!Array.isArray(c.i)) return null;
-        return {
-          mode: c.m === 'o' ? 'offgrid' : 'backup',
-          chemistry: c.c === 'l' ? 'leadacid' : 'lifepo4',
-          city: typeof c.y === 'string' ? c.y : '',
-          sun: Number(c.s) || 4,
-          panel: [300, 400, 450, 550].includes(Number(c.p)) ? Number(c.p) : 550,
-          autonomy: Number(c.d) || 2,
-          items: c.i.slice(0, 60).map(([name, watts, qty, hours, surge]) => ({
-            name: String(name ?? '').slice(0, 60), watts: Number(watts) || 0, qty: Number(qty) || 0,
-            hours: Number(hours) || 0, surge: Number(surge) || 1,
-          })),
-        };
+        const s = defaults();
+        s.mode = c.m === 'o' ? 'offgrid' : 'backup';
+        s.chemistry = c.c === 'l' ? 'leadacid' : 'lifepo4';
+        s.panel = [200, 300, 400, 450, 550, 600].includes(Number(c.p)) ? Number(c.p) : 550;
+        s.autonomy = Math.min(7, Math.max(1, Number(c.d) || 2));
+        s.outage = Math.min(24, Math.max(1, Number(c.o) || 12));
+        s.basis = c.b === 'a' ? 'annual' : 'worst';
+        s.manualSun = Number(c.u) >= 0.5 && Number(c.u) <= 9 ? Number(c.u) : null;
+        if (Array.isArray(c.l) && Array.isArray(c.l[4]) && c.l[4].length === 12) {
+          const months = c.l[4].map(Number);
+          summarize(months); // throws if invalid
+          s.place = { name: String(c.l[0]).slice(0, 80), detail: String(c.l[1]).slice(0, 120), lat: Number(c.l[2]) || 0, lon: Number(c.l[3]) || 0, months };
+        } else if (typeof c.y === 'string') {
+          // Links from the first preview: { y: city, s: sun hours }
+          const city = CITIES.find((x) => x.city === c.y);
+          if (city) s.place = cityPlace(city);
+          else if (Number(c.s) > 0) s.manualSun = Number(c.s);
+        }
+        s.items = c.i.slice(0, 80).map(([name, watts, qty, hours, surge]) => ({
+          name: String(name ?? '').slice(0, 80), watts: Number(watts) || 0, qty: Number(qty) || 0,
+          hours: Number(hours) || 0, surge: Math.min(10, Math.max(1, Number(surge) || 1)),
+        }));
+        return s;
       } catch {
         return null;
       }
     }
 
-    // A shared link pasted into an open tab changes only the hash; load it.
-    // (replaceState in update() does not fire hashchange.)
+    // A shared link pasted into an open tab changes only the hash.
     window.addEventListener('hashchange', () => {
-      const next = loadFromHash();
+      const next = fromHash();
       if (!next) return;
       state = next;
-      renderInputs();
+      renderAll();
+    });
+
+    function renderAll() {
+      renderSetup();
+      renderLocation();
+      renderRows();
       update();
-    });
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
-    const escapeAttr = escapeHtml;
-
-    $('peek-link').addEventListener('click', () => {
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.querySelector('.result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-      $('result-title').setAttribute('tabindex', '-1');
-      $('result-title').focus({ preventScroll: true });
-    });
-
-    new IntersectionObserver(([e]) => { $('peek').dataset.hidden = String(e.isIntersecting); })
-      .observe(document.querySelector('.result'));
-
-    renderInputs();
-    update();
+    renderAll();
   </script>
 </body>
 </html>

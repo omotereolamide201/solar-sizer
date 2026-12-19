@@ -125,7 +125,9 @@ export function sizeBattery(energyWh, volts, opts = {}) {
 /** Solar array: enough to refill the battery's daily energy in the worst month. */
 export function sizeArray(energyWh, opts = {}) {
   const o = { ...DEFAULTS, ...opts };
-  const neededW = energyWh / (o.sunHours * o.performanceRatio);
+  // Guard against near-zero sun (polar winters); the page warns and offers yearly-average sizing.
+  const sun = Math.max(0.1, Number(o.sunHours) || 0);
+  const neededW = energyWh / (sun * o.performanceRatio);
   const panels = Math.max(1, Math.ceil(neededW / o.panelWatts));
   return { neededW: round(neededW), panels, panelWatts: o.panelWatts, totalW: panels * o.panelWatts };
 }

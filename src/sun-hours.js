@@ -1,105 +1,54 @@
-// Peak sun hours (kWh/m²/day of all-sky surface irradiance) per city: the worst month and the
-// yearly average. Source: NASA Langley Research Center (LaRC) POWER Project, funded through the
-// NASA Earth Science/Applied Science Program, monthly climatology 2001–2025 (community RE,
-// parameter ALLSKY_SFC_SW_DWN), retrieved 2026-12-18.
-// https://power.larc.nasa.gov/
+// Built-in sun data, so the calculator works offline and loads instantly for common cities.
+// Monthly peak sun hours (kWh/m²/day, all-sky surface irradiance), January to December.
+// Source: NASA Langley Research Center (LaRC) POWER Project, funded through the NASA Earth
+// Science/Applied Science Program, monthly climatology 2001–2025 (community RE, parameter
+// ALLSKY_SFC_SW_DWN), retrieved 2026-12-19. https://power.larc.nasa.gov/
+// Any other place is looked up live from the same source.
 export const CITIES = [
-  {
-    city: "Lagos",
-    country: "Nigeria",
-    worst: 3.82,
-    worstMonth: "July",
-    annual: 4.59
-  },
-  {
-    city: "Abuja",
-    country: "Nigeria",
-    worst: 4.08,
-    worstMonth: "August",
-    annual: 5.29
-  },
-  {
-    city: "Kano",
-    country: "Nigeria",
-    worst: 5.5,
-    worstMonth: "December",
-    annual: 6
-  },
-  {
-    city: "Ibadan",
-    country: "Nigeria",
-    worst: 3.58,
-    worstMonth: "August",
-    annual: 4.63
-  },
-  {
-    city: "Port Harcourt",
-    country: "Nigeria",
-    worst: 3.2,
-    worstMonth: "July",
-    annual: 4.12
-  },
-  {
-    city: "Enugu",
-    country: "Nigeria",
-    worst: 3.91,
-    worstMonth: "August",
-    annual: 4.72
-  },
-  {
-    city: "Kaduna",
-    country: "Nigeria",
-    worst: 4.56,
-    worstMonth: "August",
-    annual: 5.63
-  },
-  {
-    city: "Benin City",
-    country: "Nigeria",
-    worst: 3.69,
-    worstMonth: "August",
-    annual: 4.45
-  },
-  {
-    city: "Accra",
-    country: "Ghana",
-    worst: 4.24,
-    worstMonth: "June",
-    annual: 4.9
-  },
-  {
-    city: "Nairobi",
-    country: "Kenya",
-    worst: 4.74,
-    worstMonth: "June",
-    annual: 5.82
-  },
-  {
-    city: "Johannesburg",
-    country: "South Africa",
-    worst: 3.95,
-    worstMonth: "June",
-    annual: 5.58
-  },
-  {
-    city: "Cape Town",
-    country: "South Africa",
-    worst: 2.63,
-    worstMonth: "June",
-    annual: 5.56
-  },
-  {
-    city: "Karachi",
-    country: "Pakistan",
-    worst: 4.13,
-    worstMonth: "December",
-    annual: 5.61
-  },
-  {
-    city: "Lahore",
-    country: "Pakistan",
-    worst: 2.9,
-    worstMonth: "December",
-    annual: 4.93
-  }
+  { city: "Lagos", country: "Nigeria", lat: 6.52, lon: 3.38, months: [4.92, 4.79, 4.98, 5.03, 4.68, 3.95, 3.82, 4.11, 4.2, 4.65, 5.02, 4.96] },
+  { city: "Abuja", country: "Nigeria", lat: 9.06, lon: 7.49, months: [5.52, 5.6, 5.87, 5.81, 5.48, 5, 4.53, 4.08, 4.83, 5.38, 5.83, 5.58] },
+  { city: "Kano", country: "Nigeria", lat: 12, lon: 8.52, months: [5.55, 5.91, 6.33, 6.56, 6.45, 6.17, 5.83, 5.6, 6.1, 6.12, 5.86, 5.5] },
+  { city: "Ibadan", country: "Nigeria", lat: 7.38, lon: 3.95, months: [4.91, 4.83, 5.04, 5.14, 4.97, 4.45, 3.82, 3.58, 4.07, 4.72, 5.07, 4.93] },
+  { city: "Port Harcourt", country: "Nigeria", lat: 4.82, lon: 7.03, months: [4.83, 4.67, 4.43, 4.55, 4.28, 3.48, 3.2, 3.4, 3.63, 4.01, 4.3, 4.73] },
+  { city: "Enugu", country: "Nigeria", lat: 6.45, lon: 7.51, months: [5.17, 4.95, 5.03, 5.03, 4.93, 4.49, 4.03, 3.91, 4.24, 4.67, 5.09, 5.15] },
+  { city: "Kaduna", country: "Nigeria", lat: 10.52, lon: 7.44, months: [5.69, 5.88, 6.17, 6.21, 5.93, 5.49, 4.99, 4.56, 5.26, 5.73, 5.97, 5.7] },
+  { city: "Benin City", country: "Nigeria", lat: 6.34, lon: 5.63, months: [4.91, 4.61, 4.68, 4.76, 4.68, 4.2, 3.69, 3.69, 3.94, 4.43, 4.93, 4.93] },
+  { city: "Accra", country: "Ghana", lat: 5.6, lon: -0.19, months: [4.98, 5.08, 5.3, 5.32, 4.98, 4.24, 4.33, 4.44, 4.71, 5.22, 5.24, 5] },
+  { city: "Dakar", country: "Senegal", lat: 14.72, lon: -17.47, months: [5.11, 5.71, 6.57, 6.85, 6.7, 6.21, 5.71, 5.6, 5.45, 5.65, 5.19, 4.86] },
+  { city: "Kinshasa", country: "DR Congo", lat: -4.32, lon: 15.31, months: [4.79, 4.79, 5.11, 4.92, 4.4, 3.98, 4.06, 4.17, 4.37, 4.35, 4.6, 4.47] },
+  { city: "Nairobi", country: "Kenya", lat: -1.29, lon: 36.82, months: [6.54, 6.86, 6.66, 5.81, 5.26, 4.74, 4.85, 5.17, 6.06, 6.1, 5.75, 6.1] },
+  { city: "Kampala", country: "Uganda", lat: 0.35, lon: 32.58, months: [5.64, 5.87, 5.7, 5.38, 5.17, 4.85, 4.87, 5.05, 5.44, 5.39, 5.36, 5.39] },
+  { city: "Dar es Salaam", country: "Tanzania", lat: -6.79, lon: 39.21, months: [6.04, 6.25, 5.83, 4.95, 4.62, 4.82, 5, 5.51, 6.15, 6.39, 6.33, 6.21] },
+  { city: "Addis Ababa", country: "Ethiopia", lat: 9.03, lon: 38.74, months: [6.17, 6.59, 6.57, 6.41, 6.34, 5.8, 4.9, 4.77, 5.59, 6.29, 6.12, 6.02] },
+  { city: "Cairo", country: "Egypt", lat: 30.04, lon: 31.24, months: [3.45, 4.24, 5.56, 6.6, 7.44, 7.98, 7.78, 7.15, 6.3, 4.98, 3.78, 3.2] },
+  { city: "Johannesburg", country: "South Africa", lat: -26.2, lon: 28.05, months: [6.67, 6.29, 5.58, 4.73, 4.34, 3.95, 4.29, 5.04, 6.03, 6.47, 6.83, 6.8] },
+  { city: "Cape Town", country: "South Africa", lat: -33.92, lon: 18.42, months: [8.4, 7.54, 6.12, 4.48, 3.11, 2.63, 2.92, 3.68, 5.04, 6.6, 7.86, 8.46] },
+  { city: "Lusaka", country: "Zambia", lat: -15.39, lon: 28.32, months: [5.58, 5.63, 5.6, 5.52, 5.36, 4.87, 5.04, 5.87, 6.51, 6.83, 6.28, 5.68] },
+  { city: "Karachi", country: "Pakistan", lat: 24.86, lon: 67.01, months: [4.38, 5.35, 6.34, 7, 7.15, 6.54, 5.28, 5.21, 5.79, 5.58, 4.62, 4.13] },
+  { city: "Lahore", country: "Pakistan", lat: 31.55, lon: 74.34, months: [2.92, 4.01, 5.28, 6.3, 6.9, 6.49, 5.54, 5.37, 5.29, 4.61, 3.53, 2.9] },
+  { city: "Delhi", country: "India", lat: 28.61, lon: 77.21, months: [3.09, 4.35, 5.65, 6.58, 6.71, 6.09, 5.01, 4.89, 5.06, 4.66, 3.58, 3.03] },
+  { city: "Mumbai", country: "India", lat: 19.08, lon: 72.88, months: [4.88, 5.74, 6.59, 7.08, 7.09, 5, 3.79, 4.04, 4.78, 5.21, 4.84, 4.53] },
+  { city: "Dhaka", country: "Bangladesh", lat: 23.81, lon: 90.41, months: [3.62, 4.6, 5.29, 5.5, 5.24, 4.44, 4.38, 4.55, 4.33, 4.39, 4.21, 3.52] },
+  { city: "Manila", country: "Philippines", lat: 14.6, lon: 120.98, months: [4.58, 5.37, 6.14, 6.67, 6.01, 5.27, 4.68, 4.35, 4.75, 4.79, 4.52, 4.15] },
+  { city: "Jakarta", country: "Indonesia", lat: -6.21, lon: 106.85, months: [4.5, 4.39, 4.81, 4.8, 4.68, 4.6, 4.81, 5.3, 5.55, 5.24, 4.78, 4.51] },
+  { city: "Bangkok", country: "Thailand", lat: 13.76, lon: 100.5, months: [5.05, 5.49, 5.7, 6.06, 5.54, 5.33, 5.14, 5.12, 4.92, 4.72, 4.86, 4.88] },
+  { city: "Dubai", country: "United Arab Emirates", lat: 25.2, lon: 55.27, months: [3.92, 4.73, 5.62, 6.42, 7.25, 7.35, 6.85, 6.52, 6.1, 5.28, 4.29, 3.71] },
+  { city: "Riyadh", country: "Saudi Arabia", lat: 24.71, lon: 46.68, months: [4.44, 5.29, 6.18, 6.71, 7.4, 7.98, 7.7, 7.31, 6.77, 5.89, 4.58, 4.18] },
+  { city: "Beirut", country: "Lebanon", lat: 33.89, lon: 35.5, months: [2.58, 3.4, 4.88, 6.17, 7.33, 8.18, 7.98, 7.24, 6.1, 4.52, 3.25, 2.48] },
+  { city: "Tokyo", country: "Japan", lat: 35.68, lon: 139.69, months: [2.81, 3.35, 4.11, 4.83, 5.14, 4.56, 4.78, 5, 3.88, 3.07, 2.62, 2.46] },
+  { city: "Mexico City", country: "Mexico", lat: 19.43, lon: -99.13, months: [4.86, 5.68, 6.4, 6.61, 6.26, 5.66, 5.5, 5.51, 4.88, 5.07, 4.92, 4.78] },
+  { city: "Bogotá", country: "Colombia", lat: 4.71, lon: -74.07, months: [4.92, 4.86, 4.51, 4.45, 4.48, 4.5, 4.59, 4.63, 4.87, 4.71, 4.51, 4.65] },
+  { city: "Lima", country: "Peru", lat: -12.05, lon: -77.04, months: [6.58, 6.57, 6.36, 5.85, 4.39, 3.07, 2.72, 3.14, 3.85, 4.96, 5.65, 5.98] },
+  { city: "São Paulo", country: "Brazil", lat: -23.55, lon: -46.63, months: [5.23, 5.44, 4.91, 4.36, 3.52, 3.26, 3.48, 4.15, 4.42, 4.91, 5.23, 5.49] },
+  { city: "Buenos Aires", country: "Argentina", lat: -34.6, lon: -58.38, months: [7.21, 6.34, 5.25, 3.86, 2.73, 2.26, 2.39, 3.25, 4.44, 5.55, 6.8, 7.48] },
+  { city: "Port-au-Prince", country: "Haiti", lat: 18.59, lon: -72.31, months: [4.86, 5.46, 6.07, 6.39, 6.18, 6.51, 6.67, 6.44, 6.03, 5.26, 4.77, 4.65] },
+  { city: "Phoenix", country: "United States", lat: 33.45, lon: -112.07, months: [3.43, 4.43, 5.89, 7.28, 8.17, 8.5, 7.49, 6.91, 6.16, 5.01, 3.78, 3.08] },
+  { city: "New York", country: "United States", lat: 40.71, lon: -74.01, months: [1.92, 2.8, 3.73, 4.85, 5.4, 5.95, 6.03, 5.23, 4.3, 2.99, 2.17, 1.62] },
+  { city: "Toronto", country: "Canada", lat: 43.65, lon: -79.38, months: [1.43, 2.13, 3.36, 4.51, 5.5, 6.08, 6, 5.28, 4.16, 2.5, 1.61, 1.17] },
+  { city: "London", country: "United Kingdom", lat: 51.51, lon: -0.13, months: [0.84, 1.51, 2.64, 4.04, 4.87, 5.3, 5.09, 4.19, 3.23, 1.85, 0.99, 0.66] },
+  { city: "Berlin", country: "Germany", lat: 52.52, lon: 13.4, months: [0.64, 1.35, 2.44, 4.04, 4.88, 5.28, 4.94, 4.24, 3.1, 1.72, 0.79, 0.48] },
+  { city: "Madrid", country: "Spain", lat: 40.42, lon: -3.7, months: [2.12, 3.05, 4.25, 5.45, 6.55, 7.47, 7.78, 6.76, 5.18, 3.49, 2.32, 1.92] },
+  { city: "Athens", country: "Greece", lat: 37.98, lon: 23.73, months: [2.21, 3, 4.36, 5.71, 6.77, 7.66, 7.76, 6.95, 5.36, 3.72, 2.49, 1.9] },
+  { city: "Sydney", country: "Australia", lat: -33.87, lon: 151.21, months: [6.49, 5.66, 4.81, 3.82, 2.98, 2.36, 2.77, 3.67, 4.82, 5.67, 6.21, 6.56] },
+  { city: "Auckland", country: "New Zealand", lat: -36.85, lon: 174.76, months: [6.66, 5.77, 4.75, 3.43, 2.41, 1.97, 2.17, 2.92, 3.99, 5.07, 6.07, 6.34] },
 ];
