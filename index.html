@@ -93,7 +93,7 @@
     @keyframes in-prev { from { opacity: 0; transform: translateX(-24px); } }
     .page h2, .face h2 { margin: 0 0 16px; font-size: 18px; line-height: 24px; font-weight: 500; }
     .page h2:focus, .face h2:focus { outline: none; }
-    .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 
     /* Each question: the question, one line of help, then the answer */
     .q { padding: 20px 0; border-top: 1px solid var(--line); }
@@ -102,18 +102,15 @@
     .q.q-tight { padding-bottom: 12px; flex: none; }
     .q[hidden] { display: none; }
     .page .q-title { display: block; margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--text); }
-    .q-title + .seg, .q-title + .narrow, .q-title + .with-unit { margin-top: 8px; }
+    .q-title + .seg, .q-title + .with-unit { margin-top: 8px; }
     .q-help { margin: 0 0 12px; font-size: 14px; line-height: 20px; color: var(--text-2); max-width: 62ch; }
     .q-help:empty { display: none; }
     .q-after { margin: 8px 0 0; }
     .q .q-after.q-help { margin-bottom: 0; }
-    .q-pair { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; }
-    @media (max-width: 640px) { .q-pair { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
     .with-unit { display: flex; align-items: center; gap: 8px; }
     .with-unit[hidden] { display: none; }
     .with-unit input[type="number"] { width: 112px; }
     .with-unit span { font-size: 14px; color: var(--text-2); }
-    select.narrow { max-width: 200px; display: block; }
 
     /* The sun at the chosen place */
     .sunbox { padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
@@ -135,7 +132,7 @@
       text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
     }
     .link-btn:hover { color: var(--text); text-decoration-color: currentColor; }
-    .head-actions { display: flex; gap: 16px; }
+    .head-actions { display: flex; gap: 16px; white-space: nowrap; }
 
     /* Controls */
     label.lbl, .lbl { display: block; font-size: 13px; line-height: 20px; color: var(--text-2); margin-bottom: 4px; }
@@ -213,10 +210,59 @@
     .list-head .r, .row-wh { text-align: right; }
     .rows { display: grid; align-content: start; }
     .page.fill .rows { flex: 1; min-height: 0; overflow: auto; }
-    .page.fill .add, .page.fill .totals { flex: none; }
-    .item { padding: 8px 0; border-top: 1px solid var(--line); align-items: start; }
-    .item .row-wh { line-height: 40px; }
-    .item .icon-btn { margin-top: 4px; }
+    .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .view[hidden] { display: none; }
+
+    /* Under the list: add, then the running totals */
+    .list-foot { flex: none; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+    .list-foot .totals { margin: 0 0 0 auto; gap: 16px; }
+
+    /* Add appliances: groups on the left, tap-to-add tiles on the right */
+    .catalog { flex: 1; min-height: 0; display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 16px; }
+    .groups { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow: auto; }
+    .group-btn {
+      display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 0; border-radius: 8px;
+      background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--text-2); text-align: left; cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .group-btn:hover { background: var(--raised); color: var(--text); }
+    .group-btn[aria-pressed="true"] { background: var(--raised); color: var(--text); font-weight: 500; }
+    .group-btn .c { font: 400 12px/20px var(--mono); color: var(--sun-ink); }
+    .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; align-content: start; min-height: 0; overflow: auto; padding: 2px; }
+    .chip {
+      position: relative; display: grid; gap: 2px; padding: 8px 40px 8px 12px; text-align: left; cursor: pointer;
+      font: inherit; background: var(--card); border: 1px solid var(--line-strong); border-radius: 10px;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+    .chip:hover { border-color: rgba(28, 27, 25, 0.35); }
+    .chip:active { transform: scale(0.98); }
+    .chip .nm { font-size: 14px; line-height: 20px; color: var(--text); }
+    .chip .w { font: 12px/16px var(--mono); color: var(--muted); }
+    .chip.in { border-color: var(--sun); }
+    .chip .qty { position: absolute; top: 8px; right: 12px; font: 500 12px/20px var(--mono); color: var(--sun-ink); }
+    .cat-status { flex: none; min-height: 20px; margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
+
+    /* Equipment: question on the left, answer on the right */
+    .setting { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px 24px; padding: 16px 0; border-top: 1px solid var(--line); align-items: start; }
+    .set-q .q-help { margin: 0; }
+    .opts { display: grid; gap: 4px; }
+    .opt {
+      display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 12px;
+      border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 20px; cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .opt:hover { border-color: var(--line-strong); }
+    .opt:has(input:checked) { border-color: var(--text); }
+    .opt:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 1px; }
+    .opt input { margin: 0; width: 16px; height: 16px; accent-color: var(--text); }
+    .opt-v { font: 12px/16px var(--mono); color: var(--muted); }
+    .opt-v.own { display: flex; align-items: center; gap: 4px; margin: -4px 0; }
+    .opt-v.own[hidden] { display: none; }
+    .opt-v.own input { width: 72px; height: 28px; padding: 0 8px; font: 13px var(--mono); }
+    .item { padding: 6px 0; border-top: 1px solid var(--line); align-items: start; }
+    .item input { height: 36px; }
+    .item .row-wh { line-height: 36px; }
+    .item .icon-btn { margin-top: 2px; }
     .item .lbl { display: none; }
     .motor { font-size: 12px; line-height: 16px; color: var(--muted); margin-top: 4px; }
     .row-wh { font: 14px/20px var(--mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
@@ -227,8 +273,6 @@
       background: transparent; color: var(--muted); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
     .icon-btn:hover { background: var(--neg-soft); color: var(--neg); }
-    .add { display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-    .add select { flex: 1 1 240px; width: auto; min-width: 0; max-width: 100%; }
     .totals { margin: 16px 0 0; display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
     .totals b { font: 500 15px/20px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
     .empty { padding: 24px 0; color: var(--text-2); font-size: 14px; border-top: 1px solid var(--line); }
@@ -259,7 +303,7 @@
       background-size: 6px 6px; background-position: -1px -1px; box-shadow: inset 0 0 0 1px #9aa3b2;
     }
     .kit .string { display: flex; gap: 4px; }
-    .kit .strings { display: grid; gap: 4px; }
+    .kit .strings { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; gap: 4px 10px; }
     .kit .bat { position: relative; width: 30px; height: 20px; border-radius: 3px; background: #e7e6e2; box-shadow: inset 0 0 0 1px #a9a6a0; }
     .kit .bat::after { content: ""; position: absolute; right: -3px; top: 7px; width: 3px; height: 6px; border-radius: 0 1px 1px 0; background: #a9a6a0; }
     .kit .more { font: 12px/16px var(--mono); color: var(--muted); }
@@ -289,6 +333,7 @@
       .face { padding: 16px 20px; }
       .q { padding: 16px 0; }
       .q.q-intro { padding-bottom: 12px; }
+      .setting { padding: 12px 0; }
       .page { padding: 16px 24px; }
       .spec { padding: 12px 0; }
     }
@@ -325,6 +370,12 @@
       .intro { padding-top: 8px; padding-bottom: 16px; }
       .tab .t { font-size: 13px; gap: 4px; }
       .tab:not([aria-selected="true"]) .tl { display: none; }
+      .catalog { grid-template-columns: minmax(0, 1fr); }
+      .groups { flex-direction: row; flex-wrap: wrap; }
+      .group-btn { border: 1px solid var(--line); }
+      .chips { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); overflow: visible; }
+      .setting { grid-template-columns: minmax(0, 1fr); }
+      .list-foot .totals { margin-left: 0; width: 100%; }
       .tab { padding: 12px 4px; }
       .page, .face { padding: 20px 16px; }
       .specs { grid-template-columns: 1fr; }
@@ -429,26 +480,40 @@
           </section>
 
           <section class="page fill" id="page-3" role="tabpanel" aria-labelledby="tab-3" hidden>
-            <div class="q q-tight">
-              <div class="page-head">
-                <h2 class="q-title" tabindex="-1" id="q-run">What do you want to run?</h2>
-                <div class="head-actions">
-                  <button type="button" class="link-btn" id="example">Load example</button>
-                  <button type="button" class="link-btn" id="clear">Clear list</button>
+            <div class="view" id="list-view">
+              <div class="q q-tight">
+                <div class="page-head">
+                  <h2 class="q-title" tabindex="-1" id="q-run">What do you want to run?</h2>
+                  <div class="head-actions">
+                    <button type="button" class="link-btn" id="example">Load example</button>
+                    <button type="button" class="link-btn" id="clear">Clear list</button>
+                  </div>
                 </div>
+                <p class="q-help" id="hours-hint"></p>
               </div>
-              <p class="q-help" id="hours-hint"></p>
+              <div class="list-head grid-row" aria-hidden="true">
+                <span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span class="r">Energy</span><span></span>
+              </div>
+              <div class="rows" id="rows"></div>
+              <div class="list-foot">
+                <button type="button" class="btn primary" id="add-open"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add appliances</button>
+                <button type="button" class="link-btn" id="add-custom">Add your own</button>
+                <p class="totals" id="totals"></p>
+              </div>
             </div>
-            <div class="list-head grid-row" aria-hidden="true">
-              <span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span class="r">Energy</span><span></span>
-            </div>
-            <div class="rows" id="rows"></div>
 
-            <div class="add">
-              <select id="preset" aria-label="Add an appliance"><option value="">Add an appliance</option></select>
-              <button type="button" class="btn" id="add-custom"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add your own</button>
+            <div class="view" id="catalog-view" hidden>
+              <div class="page-head">
+                <h2 class="q-title" tabindex="-1" id="cat-title">Add appliances</h2>
+                <button type="button" class="btn" id="add-done">Done</button>
+              </div>
+              <p class="q-help">Tap to add one. Tap again to add another. Watts are typical, so check the label on yours.</p>
+              <div class="catalog">
+                <div class="groups" id="groups" aria-label="Appliance groups"></div>
+                <div class="chips" id="chips"></div>
+              </div>
+              <p class="cat-status" id="cat-status" role="status"></p>
             </div>
-            <p class="totals" id="totals"></p>
           </section>
 
           <section class="page" id="page-4" role="tabpanel" aria-labelledby="tab-4" hidden>
@@ -456,37 +521,44 @@
               <h2 class="q-title" tabindex="-1">Equipment choices</h2>
               <p class="q-help">Optional. The defaults suit most homes, so change them only if you already know what you will buy.</p>
             </div>
-            <div class="q q-pair">
-              <div>
-              <span class="q-title" id="chem-label">Which battery type?</span>
-              <div class="seg" role="radiogroup" aria-labelledby="chem-label">
-                <div><input type="radio" name="chem" id="chem-li" value="lifepo4"><label for="chem-li">Lithium (LiFePO4)</label></div>
-                <div><input type="radio" name="chem" id="chem-pb" value="leadacid"><label for="chem-pb">Lead-acid or AGM</label></div>
+            <div class="setting">
+              <div class="set-q">
+                <span class="q-title" id="chem-label">Which battery type?</span>
+                <p class="q-help">Lead-acid and AGM give only about half their capacity, so you need twice as much.</p>
               </div>
-              <p class="q-help q-after">Lead-acid, AGM and gel can only use about half their capacity, so you need about twice as much.</p>
-              </div>
-              <div>
-              <label class="q-title" for="panel">Which panel size can you buy?</label>
-              <select id="panel" class="narrow">
-                <option value="200">200 W</option>
-                <option value="300">300 W</option>
-                <option value="400">400 W</option>
-                <option value="450">450 W</option>
-                <option value="550">550 W</option>
-                <option value="600">600 W</option>
-              </select>
-              <p class="q-help q-after">Check what your local shops stock.</p>
+              <div class="opts" role="radiogroup" aria-labelledby="chem-label">
+                <label class="opt"><input type="radio" name="chem" id="chem-li" value="lifepo4"><span>Lithium (LiFePO4)</span><span class="opt-v">90% usable</span></label>
+                <label class="opt"><input type="radio" name="chem" id="chem-pb" value="leadacid"><span>Lead-acid or AGM</span><span class="opt-v">50% usable</span></label>
               </div>
             </div>
-            <div class="q">
-              <span class="q-title" id="basis-label">Which sun should the panels be sized for?</span>
-              <div class="seg" role="radiogroup" aria-labelledby="basis-label">
-                <div><input type="radio" name="basis" id="basis-worst" value="worst"><label for="basis-worst" id="basis-worst-label">The darkest month</label></div>
-                <div><input type="radio" name="basis" id="basis-annual" value="annual"><label for="basis-annual">The yearly average</label></div>
-                <div><input type="radio" name="basis" id="basis-own" value="own"><label for="basis-own">My own figure</label></div>
+            <div class="setting">
+              <div class="set-q">
+                <label class="q-title" for="panel">Which panel size can you buy?</label>
+                <p class="q-help">Check what your local shops stock.</p>
               </div>
-              <div class="with-unit q-after" id="own-field" hidden><input type="number" id="sun" min="0.5" max="9" step="0.01" inputmode="decimal" aria-label="Your own peak sun hours a day"><span>sun hours a day</span></div>
-              <p class="q-help q-after" id="basis-note"></p>
+              <div>
+                <select id="panel">
+                  <option value="200">200 W</option>
+                  <option value="300">300 W</option>
+                  <option value="400">400 W</option>
+                  <option value="450">450 W</option>
+                  <option value="550">550 W</option>
+                  <option value="600">600 W</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting">
+              <div class="set-q">
+                <span class="q-title" id="basis-label">Which sun should the panels be sized for?</span>
+                <p class="q-help" id="basis-note"></p>
+              </div>
+              <div>
+                <div class="opts" role="radiogroup" aria-labelledby="basis-label">
+                  <label class="opt"><input type="radio" name="basis" id="basis-worst" value="worst"><span id="basis-worst-label">The darkest month</span><span class="opt-v" id="basis-worst-v"></span></label>
+                  <label class="opt"><input type="radio" name="basis" id="basis-annual" value="annual"><span>The yearly average</span><span class="opt-v" id="basis-annual-v"></span></label>
+                  <label class="opt"><input type="radio" name="basis" id="basis-own" value="own"><span>My own figure</span><span class="opt-v own" id="own-field" hidden><input type="number" id="sun" min="0.5" max="9" step="0.01" inputmode="decimal" aria-label="Your own peak sun hours a day"> h</span></label>
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -571,18 +643,49 @@
         : { value: s.worst, label: `${s.worstMonth} sun`, month: s.worstIndex };
     }
 
-    // ---- Controls set-up -----------------------------------------------------
-    for (const g of APPLIANCE_GROUPS) {
-      const og = document.createElement('optgroup');
-      og.label = g.group;
-      for (const a of g.items) {
-        const o = document.createElement('option');
-        o.value = a.name;
-        o.textContent = `${a.name}, ${fmt(a.watts)} W`;
-        og.append(o);
-      }
-      $('preset').append(og);
+    // ---- Add appliances: groups and tap-to-add tiles ---------------------------
+    let group = 0;
+    const countOf = (name) => state.items.filter((i) => i.name === name).reduce((n, i) => n + (Number(i.qty) || 0), 0);
+    function renderCatalog() {
+      $('groups').innerHTML = APPLIANCE_GROUPS.map((g, i) => {
+        const n = g.items.reduce((t, a) => t + countOf(a.name), 0);
+        return `<button type="button" class="group-btn" aria-pressed="${i === group}" data-g="${i}"><span>${esc(g.group)}</span>${n ? `<span class="c">${n}</span>` : ''}</button>`;
+      }).join('');
+      $('chips').innerHTML = APPLIANCE_GROUPS[group].items.map((a) => {
+        const n = countOf(a.name);
+        return `<button type="button" class="chip${n ? ' in' : ''}" data-name="${esc(a.name)}" aria-label="Add ${esc(a.name)}, ${a.watts} watts${n ? `, ${n} in your list` : ''}">
+          <span class="nm">${esc(a.name)}</span><span class="w">${fmt(a.watts)} W</span>${n ? `<span class="qty">× ${n}</span>` : ''}</button>`;
+      }).join('');
     }
+    function showCatalog(on, { quiet = false } = {}) {
+      $('list-view').hidden = on;
+      $('catalog-view').hidden = !on;
+      $('cat-status').textContent = '';
+      if (quiet) return;
+      if (on) renderCatalog();
+      flip(on ? $('catalog-view') : $('list-view'), on ? 1 : -1);
+      (on ? $('cat-title') : $('add-open')).focus({ preventScroll: true });
+    }
+    $('groups').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-g]');
+      if (!b) return;
+      group = Number(b.dataset.g);
+      renderCatalog();
+      $('groups').querySelector(`[data-g="${group}"]`).focus();
+    });
+    $('chips').addEventListener('click', (e) => {
+      const b = e.target.closest('.chip');
+      if (!b) return;
+      const p = APPLIANCES.find((a) => a.name === b.dataset.name);
+      const have = state.items.find((i) => i.name === p.name);
+      if (have) have.qty = (Number(have.qty) || 0) + 1;
+      else state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: state.mode === 'backup' ? Math.min(p.hours, state.outage) : p.hours, surge: p.surge });
+      renderRows(); update(); renderCatalog();
+      $('chips').querySelector(`[data-name="${CSS.escape(p.name)}"]`)?.focus();
+      $('cat-status').textContent = `Added. ${countOf(p.name)} × ${lower(p.name)} in your list`;
+    });
+    $('add-open').addEventListener('click', () => showCatalog(true));
+    $('add-done').addEventListener('click', () => showCatalog(false));
 
     // ---- Location: search, list, NASA lookup ---------------------------------
     const input = $('place-input');
@@ -736,12 +839,14 @@
       document.querySelector(`input[name="basis"][value="${state.manualSun ? 'own' : state.basis}"]`).checked = true;
       $('own-field').hidden = !state.manualSun;
       $('basis-worst-label').textContent = s ? `The darkest month, ${s.worstMonth}` : 'The darkest month';
+      $('basis-worst-v').textContent = s ? `${fmt(s.worst, 2)} h` : '';
+      $('basis-annual-v').textContent = s ? `${fmt(s.annual, 2)} h` : '';
       $('basis-note').textContent = state.manualSun
         ? ''
         : !s ? ''
         : state.basis === 'worst'
-          ? `${fmt(s.worst, 2)} sun hours a day. The panels refill the battery from sun alone even in ${s.worstMonth}, the safest choice where the grid is weak.`
-          : `${fmt(s.annual, 2)} sun hours a day. A smaller array, but in darker months expect to top up from the grid or a generator.`;
+          ? `The panels refill the battery from sun alone even in ${s.worstMonth}, the safest choice where the grid is weak.`
+          : `A smaller array, but in darker months expect to top up from the grid or a generator.`;
       const warn = $('dark-warn');
       warn.hidden = !(s && s.darkWinter && !state.manualSun);
       if (!warn.hidden) {
@@ -783,14 +888,14 @@
       $('outage-field').hidden = state.mode !== 'backup';
       $('autonomy-field').hidden = state.mode !== 'offgrid';
       $('hours-hint').textContent = state.mode === 'offgrid'
-        ? 'Enter the hours each appliance runs in a day. For fridges and freezers, count about a third to half the day, because the motor switches on and off.'
-        : 'Enter the hours each appliance runs while the power is off. For fridges and freezers, count about half the outage, because the motor switches on and off.';
+        ? 'Hours means how long each one runs in a day. For fridges and freezers, count about a third to half the day.'
+        : `Hours means how long each one runs during the ${fmt(Number(state.outage) || 0)}-hour outage. For fridges and freezers, count about half.`;
     }
 
     function renderRows() {
       const box = $('rows');
       if (!state.items.length) {
-        box.innerHTML = '<p class="empty">No appliances yet. Add what you run when the power is off, starting with the ones you can\'t do without.</p>';
+        box.innerHTML = '<p class="empty">No appliances yet. Use Add appliances below, starting with the ones you can\'t do without.</p>';
         return;
       }
       box.innerHTML = '';
@@ -816,7 +921,7 @@
         row.querySelector('.icon-btn').addEventListener('click', () => {
           state.items.splice(i, 1);
           renderRows(); update();
-          (box.querySelectorAll('.icon-btn')[Math.min(i, state.items.length - 1)] ?? $('preset')).focus();
+          (box.querySelectorAll('.icon-btn')[Math.min(i, state.items.length - 1)] ?? $('add-open')).focus();
         });
         box.append(row);
       });
@@ -938,22 +1043,13 @@
     $('panel').addEventListener('change', (e) => { state.panel = Number(e.target.value); update(); });
     $('outage').addEventListener('input', (e) => { state.outage = Math.min(24, Math.max(1, Number(e.target.value) || 12)); update(); });
     $('autonomy').addEventListener('input', (e) => { state.autonomy = Math.min(7, Math.max(1, Number(e.target.value) || 1)); update(); });
-    $('preset').addEventListener('change', (e) => {
-      const p = APPLIANCES.find((a) => a.name === e.target.value);
-      if (!p) return;
-      const cap = state.mode === 'backup' ? Math.min(p.hours, state.outage) : p.hours;
-      state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: cap, surge: p.surge });
-      e.target.value = '';
-      renderRows(); update();
-      $('rows').querySelector('.item:last-child input[data-k="qty"]').focus();
-    });
     $('add-custom').addEventListener('click', () => {
       state.items.push({ name: '', watts: '', qty: 1, hours: '', surge: 1 });
       renderRows(); update();
       $('rows').querySelector('.item:last-child input[data-k="name"]').focus();
     });
     $('example').addEventListener('click', () => { state.items = EXAMPLE.map((a) => ({ ...a })); renderRows(); update(); $('status').textContent = ''; });
-    $('clear').addEventListener('click', () => { state.items = []; renderRows(); update(); $('preset').focus(); });
+    $('clear').addEventListener('click', () => { state.items = []; renderRows(); update(); $('add-open').focus(); });
     // The result card flips to the working and back
     function showWorking(on) {
       $('res-main').hidden = on;
@@ -997,6 +1093,7 @@
         t.tabIndex = on ? 0 : -1;
       });
       document.querySelectorAll('.page').forEach((p, i) => { p.hidden = i + 1 !== n; });
+      if (n !== 3 && !$('catalog-view').hidden) showCatalog(false, { quiet: true });
       const shown = n === RESULT ? $('result') : $(`page-${n}`);
       flip(shown, dir);
       $('back').dataset.off = String(n === 1);

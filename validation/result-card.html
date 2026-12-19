@@ -15,34 +15,44 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body { width: 1080px; height: 1350px; background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  .page { height: 100%; padding: 56px 72px 48px; display: flex; flex-direction: column; }
+  .page { height: 100%; padding: 48px 72px 44px; display: flex; flex-direction: column; }
   svg.i { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
   .top { display: flex; justify-content: space-between; align-items: center; font-size: 24px; color: var(--text-2); }
   .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text); font-size: 28px; }
   .brand::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); }
 
-  h1 { margin: 32px 0 0; font-size: 68px; line-height: 76px; font-weight: 500; letter-spacing: -0.02em; }
-  .for { margin: 12px 0 0; font-size: 28px; line-height: 40px; color: var(--text-2); }
-  .for .mark { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--sun); margin-right: 10px; vertical-align: 2px; }
+  h1 { margin: 28px 0 0; font-size: 68px; line-height: 76px; font-weight: 500; letter-spacing: -0.02em; }
 
-  .sun { margin-top: 32px; }
-  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 120px; }
+  .sun { margin-top: 28px; }
+  .chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 100px; }
   .col { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 8px; height: 100%; }
   .bar { width: 100%; flex: none; border-radius: 6px 6px 3px 3px; background: #dcdad5; }
   .bar.on { background: var(--sun); }
   .m { font: 20px/24px var(--mono); color: var(--muted); }
   .m.on { color: var(--sun-ink); }
+  .cap .mark { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); margin-right: 10px; vertical-align: 1px; }
   .cap { display: flex; justify-content: space-between; margin-top: 10px; font-size: 20px; color: var(--muted); }
 
-  .runs { margin: 24px 0 0; font-size: 24px; line-height: 34px; color: var(--text-2); }
-  .runs b { font: 500 24px/34px var(--mono); color: var(--text); white-space: nowrap; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; }
+  .step { padding-top: 14px; border-top: 2px solid var(--text); }
+  .step .t { display: flex; align-items: baseline; gap: 10px; font-size: 22px; line-height: 28px; font-weight: 500; }
+  .step .n { font: 400 20px/28px var(--mono); color: var(--sun-ink); }
+  .step .s { margin-top: 4px; font-size: 20px; line-height: 28px; color: var(--text-2); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 28px; }
+  .tile { position: relative; padding: 12px 16px; background: var(--card); border: 1px solid rgba(28, 27, 25, 0.16); border-radius: 14px; }
+  .tile.in { border-color: var(--sun); }
+  .tile .nm { font-size: 20px; line-height: 26px; padding-right: 44px; }
+  .tile .w { font: 17px/22px var(--mono); color: var(--muted); }
+  .tile .q { position: absolute; top: 12px; right: 16px; font: 500 18px/26px var(--mono); color: var(--sun-ink); }
+  .tile.total { background: none; border-style: dashed; }
+  .tile.total .nm { font: 500 24px/26px var(--mono); }
 
-  .sheet { margin-top: 24px; flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 8px 40px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
-  .spec { padding: 22px 0; border-top: 1px solid var(--line); }
+  .sheet { margin-top: 28px; flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 8px 40px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; align-content: start; }
+  .spec { padding: 20px 0; border-top: 1px solid var(--line); }
   .spec:nth-child(-n+2) { border-top: 0; }
   .part { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 28px; color: var(--muted); }
-  .fig { margin-top: 8px; font: 500 52px/60px var(--mono); letter-spacing: -0.01em; }
+  .fig { margin-top: 6px; font: 500 48px/56px var(--mono); letter-spacing: -0.01em; }
   .fig small { margin-left: 8px; font-size: 28px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
   .why { margin-top: 6px; font-size: 21px; line-height: 30px; color: var(--text-2); }
   .kit { display: flex; gap: 8px; margin-top: 16px; align-items: end; }
@@ -72,21 +82,35 @@
   <div class="top"><span class="brand">solar-sizer</span><span>Example result</span></div>
 
   <h1>What this home needs</h1>
-  <p class="for">A flat in Lagos with a 12-hour night outage<br><span class="mark"></span>Sized for July sun, 3.82 hours, the darkest month</p>
+  <div class="steps">
+    <div class="step"><div class="t"><span class="n">1</span>Place</div><div class="s">Lagos, Nigeria</div></div>
+    <div class="step"><div class="t"><span class="n">2</span>Power</div><div class="s">12-hour outages</div></div>
+    <div class="step"><div class="t"><span class="n">3</span>Appliances</div><div class="s">7 appliances</div></div>
+    <div class="step"><div class="t"><span class="n">4</span>Equipment</div><div class="s">Lithium, 550 W</div></div>
+  </div>
 
   <!-- NASA POWER monthly peak sun hours for Lagos, Jan to Dec -->
   <div class="sun">
     <div class="chart" id="chart"></div>
-    <div class="cap"><span>Peak sun hours a day, by month</span><span>NASA POWER</span></div>
+    <div class="cap"><span><span class="mark"></span>Sized for July, the darkest month: 3.82 sun hours a day</span><span>NASA POWER</span></div>
   </div>
 
-  <p class="runs">6 bulbs, 3 fans, TV and TV box, chest freezer, Wi-Fi router, laptop and 4 phones: <b>3,935 Wh</b> during the outage</p>
+  <div class="tiles">
+    <div class="tile in"><div class="nm">LED bulb</div><div class="w">10 W, 6 h</div><span class="q">× 6</span></div>
+    <div class="tile in"><div class="nm">Ceiling fan</div><div class="w">75 W, 8 h</div><span class="q">× 3</span></div>
+    <div class="tile in"><div class="nm">TV and TV box</div><div class="w">120 W, 4 h</div><span class="q">× 1</span></div>
+    <div class="tile in"><div class="nm">Chest freezer</div><div class="w">150 W, 6 h</div><span class="q">× 1</span></div>
+    <div class="tile in"><div class="nm">Wi-Fi router</div><div class="w">10 W, 12 h</div><span class="q">× 1</span></div>
+    <div class="tile in"><div class="nm">Laptop</div><div class="w">65 W, 3 h</div><span class="q">× 1</span></div>
+    <div class="tile in"><div class="nm">Phone charger</div><div class="w">10 W, 2 h</div><span class="q">× 4</span></div>
+    <div class="tile total"><div class="nm">3,935 Wh</div><div class="w">during the outage</div></div>
+  </div>
 
   <div class="sheet">
     <div class="spec">
       <div class="part"><svg class="i"><use href="#zap"/></svg>Inverter</div>
       <div class="fig">1.5 kVA<small>24 V</small></div>
-      <div class="why">1,200 W continuous. Loads of 670 W plus a 25% margin; 970 W while the freezer starts</div>
+      <div class="why">1,200 W continuous: 670 W of loads plus 25%, and 970 W while the freezer starts</div>
     </div>
     <div class="spec">
       <div class="part"><svg class="i"><use href="#battery"/></svg>Battery</div>
@@ -107,7 +131,7 @@
     </div>
   </div>
 
-  <p class="note"><svg class="i"><use href="#info"/></svg><span><b>Preliminary estimate.</b> Have a qualified installer check the design before you buy. Do these numbers match what you would install?</span></p>
+  <p class="note"><svg class="i"><use href="#info"/></svg><span><b>Preliminary estimate.</b> Have a qualified installer check it before you buy.</span></p>
   <div class="foot"><span>Free and open source. Try your own home</span><span class="url">omotereolamide201.github.io/solar-sizer</span></div>
 </div>
 
@@ -115,7 +139,7 @@
   const months = [4.92, 4.79, 4.98, 5.03, 4.68, 3.95, 3.82, 4.11, 4.2, 4.65, 5.02, 4.96];
   const peak = Math.max(...months) * 1.1;
   document.getElementById('chart').innerHTML = months.map((v, i) =>
-    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 88)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
+    `<div class="col"><div class="bar${i === 6 ? ' on' : ''}" style="height:${Math.round((v / peak) * 68)}px"></div><span class="m${i === 6 ? ' on' : ''}">${'JFMAMJJASOND'[i]}</span></div>`).join('');
 </script>
 </body>
 </html>
