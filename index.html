@@ -204,33 +204,71 @@
     .warn { margin: 12px 0 0; padding: 12px; border-radius: 8px; background: var(--neg-soft); color: var(--neg); font-size: 14px; line-height: 20px; }
     .warn:empty, .warn[hidden] { display: none; }
 
-    /* Appliance list */
-    .grid-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 68px 76px 80px 32px; gap: 8px; align-items: center; }
-    .list-head { font-size: 13px; color: var(--muted); padding: 0 0 8px; }
-    .list-head .r, .row-wh { text-align: right; }
-    .rows { display: grid; align-content: start; }
-    .page.fill .rows { flex: 1; min-height: 0; overflow: auto; }
-    .view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    .view[hidden] { display: none; }
+    /* Appliance list: every appliance on one line, tap to edit */
+    .apps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 8px; align-content: start; }
+    .page.fill .apps { flex: 1; min-height: 0; overflow: auto; padding: 2px; margin: -2px; }
+    .app {
+      width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center;
+      padding: 8px 12px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+      background: var(--card); border: 1px solid var(--line-strong); border-radius: 10px;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+    }
+    .app:hover { border-color: rgba(28, 27, 25, 0.35); background: var(--raised); }
+    .app:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+    .app .nm { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app .meta { grid-column: 1; font: 12px/16px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app .wh { grid-column: 2; grid-row: 1 / 3; font: 500 13px/20px var(--mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
+    .app.over { border-color: var(--neg); }
+    .app.over .meta { color: var(--neg); }
+    .app.todo .meta { color: var(--sun-ink); }
+    .apps .empty { grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--text-2); font-size: 14px; line-height: 20px; border: 1px dashed var(--line-strong); border-radius: 10px; }
+    .undo { margin-left: 8px; }
 
     /* Under the list: add, then the running totals */
-    .list-foot { flex: none; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+    .list-foot { flex: none; display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line); }
     .list-foot .totals { margin: 0 0 0 auto; gap: 16px; }
 
+    /* Modals */
+    dialog.modal {
+      width: min(760px, calc(100vw - 32px)); max-width: none; height: min(600px, calc(100dvh - 48px)); max-height: none;
+      padding: 0; border: 0; border-radius: 16px; background: var(--card); color: var(--text);
+      box-shadow: 0 24px 64px rgba(28, 27, 25, 0.18), 0 0 0 1px var(--line);
+    }
+    dialog.modal.small { width: min(480px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 48px); }
+    dialog.modal[open] { animation: dlg-in 200ms var(--ease); }
+    dialog.modal::backdrop { background: rgba(28, 27, 25, 0.36); animation: fade-in 200ms var(--ease); }
+    @keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+    @keyframes fade-in { from { opacity: 0; } }
+    @keyframes sheet-in { from { opacity: 0; transform: translateY(24px); } }
+    .m-wrap { height: 100%; display: flex; flex-direction: column; }
+    .m-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 16px 8px 24px; }
+    .m-head h2 { margin: 0; font-size: 18px; line-height: 28px; font-weight: 500; }
+    .m-head .icon-btn:hover { background: var(--raised); color: var(--text); }
+    .m-search { flex: none; position: relative; margin: 0 24px 12px; }
+    .m-search .i { position: absolute; left: 12px; top: 12px; color: var(--muted); pointer-events: none; }
+    .m-search input { width: 100%; padding-left: 40px; }
+    .m-body { flex: 1; min-height: 0; overflow: auto; padding: 4px 24px 16px; }
+    .m-foot { flex: none; display: flex; align-items: center; gap: 12px 16px; padding: 12px 16px 12px 24px; border-top: 1px solid var(--line); }
+    .m-foot .btn.primary { margin-left: auto; }
+    .m-foot .cat-status { margin: 0 0 0 auto; }
+    .m-foot .cat-status + .btn.primary { margin-left: 0; }
+    .link-btn.danger { color: var(--neg); text-decoration-color: rgba(180, 35, 24, 0.35); }
+
     /* Add appliances: groups on the left, tap-to-add tiles on the right */
-    .catalog { flex: 1; min-height: 0; display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 16px; }
+    .catalog { display: grid; grid-template-columns: 176px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; }
     .groups { display: flex; flex-direction: column; gap: 2px; min-height: 0; overflow: auto; }
     .group-btn {
       display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 0; border-radius: 8px;
-      background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--text-2); text-align: left; cursor: pointer;
+      background: none; font: inherit; font-size: 14px; line-height: 20px; color: var(--text-2); text-align: left; cursor: pointer; white-space: nowrap;
       transition: background-color 150ms var(--ease), color 150ms var(--ease);
     }
     .group-btn:hover { background: var(--raised); color: var(--text); }
     .group-btn[aria-pressed="true"] { background: var(--raised); color: var(--text); font-weight: 500; }
     .group-btn .c { font: 400 12px/20px var(--mono); color: var(--sun-ink); }
-    .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; align-content: start; min-height: 0; overflow: auto; padding: 2px; }
+    .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; align-content: start; min-height: 0; overflow: auto; padding: 2px; }
+    .chips .none { grid-column: 1 / -1; margin: 8px 0; font-size: 14px; color: var(--text-2); }
     .chip {
-      position: relative; display: grid; gap: 2px; padding: 8px 40px 8px 12px; text-align: left; cursor: pointer;
+      position: relative; display: grid; gap: 2px; padding: 8px 44px 8px 12px; text-align: left; cursor: pointer;
       font: inherit; background: var(--card); border: 1px solid var(--line-strong); border-radius: 10px;
       transition: border-color 150ms var(--ease), background-color 150ms var(--ease), transform 120ms var(--ease);
     }
@@ -238,9 +276,32 @@
     .chip:active { transform: scale(0.98); }
     .chip .nm { font-size: 14px; line-height: 20px; color: var(--text); }
     .chip .w { font: 12px/16px var(--mono); color: var(--muted); }
-    .chip.in { border-color: var(--sun); }
+    .chip .g { font-size: 12px; line-height: 16px; color: var(--muted); }
+    .chip.in { border-color: var(--sun); background: #fffbf2; }
     .chip .qty { position: absolute; top: 8px; right: 12px; font: 500 12px/20px var(--mono); color: var(--sun-ink); }
-    .cat-status { flex: none; min-height: 20px; margin: 8px 0 0; font-size: 13px; color: var(--text-2); }
+    .chip .plus { position: absolute; top: 8px; right: 10px; color: var(--muted); }
+    .chip.in .plus { display: none; }
+    .cat-status { font-size: 13px; line-height: 20px; color: var(--text-2); }
+
+    /* Edit an appliance */
+    .f-lbl { display: block; margin: 0 0 4px; font-size: 13px; line-height: 20px; color: var(--text-2); }
+    #e-name { width: 100%; }
+    .e-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .e-grid .with-unit input { width: 100%; min-width: 0; }
+    .stepper { display: flex; }
+    .stepper button {
+      flex: none; width: 36px; font: inherit; font-size: 18px; color: var(--text); background: var(--raised); cursor: pointer;
+      border: 1px solid var(--line-strong); transition: background-color 150ms var(--ease);
+    }
+    .stepper button:first-child { border-radius: 8px 0 0 8px; border-right: 0; }
+    .stepper button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+    .stepper button:hover { background: #ebeae6; }
+    .stepper input { width: 100%; min-width: 0; border-radius: 0; text-align: center; -moz-appearance: textfield; }
+    .stepper input::-webkit-inner-spin-button { display: none; }
+    #e-help { margin: 12px 0 0; }
+    .e-calc { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--raised); font: 13px/20px var(--mono); color: var(--text-2); }
+    .e-calc b { font-weight: 500; color: var(--text); }
+    .e-calc.over { background: var(--neg-soft); color: var(--neg); }
 
     /* Equipment: question on the left, answer on the right */
     .setting { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px 24px; padding: 16px 0; border-top: 1px solid var(--line); align-items: start; }
@@ -259,15 +320,6 @@
     .opt-v.own { display: flex; align-items: center; gap: 4px; margin: -4px 0; }
     .opt-v.own[hidden] { display: none; }
     .opt-v.own input { width: 72px; height: 28px; padding: 0 8px; font: 13px var(--mono); }
-    .item { padding: 6px 0; border-top: 1px solid var(--line); align-items: start; }
-    .item input { height: 36px; }
-    .item .row-wh { line-height: 36px; }
-    .item .icon-btn { margin-top: 2px; }
-    .item .lbl { display: none; }
-    .motor { font-size: 12px; line-height: 16px; color: var(--muted); margin-top: 4px; }
-    .row-wh { font: 14px/20px var(--mono); font-variant-numeric: tabular-nums; color: var(--text-2); }
-    .item input.over { border-color: var(--neg); color: var(--neg); }
-    .over-note { grid-column: 1 / -1; font-size: 12px; line-height: 16px; color: var(--neg); }
     .icon-btn {
       width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px;
       background: transparent; color: var(--muted); cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease);
@@ -275,7 +327,6 @@
     .icon-btn:hover { background: var(--neg-soft); color: var(--neg); }
     .totals { margin: 16px 0 0; display: flex; gap: 24px; flex-wrap: wrap; font-size: 14px; color: var(--text-2); }
     .totals b { font: 500 15px/20px var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
-    .empty { padding: 24px 0; color: var(--text-2); font-size: 14px; border-top: 1px solid var(--line); }
 
     .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
     .field .note { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
@@ -370,22 +421,25 @@
       .intro { padding-top: 8px; padding-bottom: 16px; }
       .tab .t { font-size: 13px; gap: 4px; }
       .tab:not([aria-selected="true"]) .tl { display: none; }
-      .catalog { grid-template-columns: minmax(0, 1fr); }
-      .groups { flex-direction: row; flex-wrap: wrap; }
-      .group-btn { border: 1px solid var(--line); }
-      .chips { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); overflow: visible; }
       .setting { grid-template-columns: minmax(0, 1fr); }
       .list-foot .totals { margin-left: 0; width: 100%; }
+      .apps { grid-template-columns: minmax(0, 1fr); }
+      dialog.modal, dialog.modal.small { width: 100%; max-width: 100%; height: fit-content; max-height: 92dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+      dialog#add-dlg { height: 92dvh; }
+      dialog.modal[open] { animation: sheet-in 240ms var(--ease); }
+      .catalog { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+      .groups { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+      .group-btn { flex: none; border: 1px solid var(--line); }
+      .chips { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .m-head { padding: 12px 12px 4px 16px; }
+      .m-search { margin: 0 16px 12px; }
+      .m-body { padding: 4px 16px 12px; }
+      .m-foot { padding: 12px 16px; flex-wrap: wrap; }
+      .m-foot .cat-status { order: -1; width: 100%; margin: 0; }
+      .m-foot .cat-status:empty { display: none; }
       .tab { padding: 12px 4px; }
       .page, .face { padding: 20px 16px; }
       .specs { grid-template-columns: 1fr; }
-      .list-head { display: none; }
-      .grid-row { grid-template-columns: 1fr 1fr 1fr 32px; row-gap: 8px; }
-      .item .name-cell { grid-column: 1 / -1; }
-      .item .lbl { display: block; font-size: 12px; line-height: 16px; margin-bottom: 4px; }
-      .item .row-wh { grid-column: 1 / -1; text-align: left; font-size: 13px; line-height: 16px; }
-      .item .icon-btn { grid-column: 4; grid-row: 1; align-self: start; }
-      .item .name-cell { grid-column: 1 / 4; }
       .place-row { flex-direction: column; }
       .seg { display: flex; }
       .seg > div { flex: 1; }
@@ -480,39 +534,20 @@
           </section>
 
           <section class="page fill" id="page-3" role="tabpanel" aria-labelledby="tab-3" hidden>
-            <div class="view" id="list-view">
-              <div class="q q-tight">
-                <div class="page-head">
-                  <h2 class="q-title" tabindex="-1" id="q-run">What do you want to run?</h2>
-                  <div class="head-actions">
-                    <button type="button" class="link-btn" id="example">Load example</button>
-                    <button type="button" class="link-btn" id="clear">Clear list</button>
-                  </div>
-                </div>
-                <p class="q-help" id="hours-hint"></p>
-              </div>
-              <div class="list-head grid-row" aria-hidden="true">
-                <span>Appliance</span><span>Watts each</span><span>How many</span><span>Hours</span><span class="r">Energy</span><span></span>
-              </div>
-              <div class="rows" id="rows"></div>
-              <div class="list-foot">
-                <button type="button" class="btn primary" id="add-open"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add appliances</button>
-                <button type="button" class="link-btn" id="add-custom">Add your own</button>
-                <p class="totals" id="totals"></p>
-              </div>
-            </div>
-
-            <div class="view" id="catalog-view" hidden>
+            <div class="q q-tight">
               <div class="page-head">
-                <h2 class="q-title" tabindex="-1" id="cat-title">Add appliances</h2>
-                <button type="button" class="btn" id="add-done">Done</button>
+                <h2 class="q-title" tabindex="-1" id="q-run">What do you want to run?</h2>
+                <div class="head-actions">
+                  <button type="button" class="link-btn" id="example">Load example</button>
+                  <button type="button" class="link-btn" id="clear">Clear list</button>
+                </div>
               </div>
-              <p class="q-help">Tap to add one. Tap again to add another. Watts are typical, so check the label on yours.</p>
-              <div class="catalog">
-                <div class="groups" id="groups" aria-label="Appliance groups"></div>
-                <div class="chips" id="chips"></div>
-              </div>
-              <p class="cat-status" id="cat-status" role="status"></p>
+              <p class="q-help" id="list-help" aria-live="polite"></p>
+            </div>
+            <ul class="apps" id="rows" aria-label="Your appliances"></ul>
+            <div class="list-foot">
+              <button type="button" class="btn primary" id="add-open"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add appliances</button>
+              <p class="totals" id="totals"></p>
             </div>
           </section>
 
@@ -601,6 +636,65 @@
     <p>Result look wrong? <a href="https://github.com/omotereolamide201/solar-sizer/issues/new">Tell me on GitHub</a>. Free and open source, MIT License.</p>
   </div></footer>
 
+  <dialog class="modal" id="add-dlg" aria-labelledby="add-title">
+    <div class="m-wrap">
+      <div class="m-head">
+        <h2 id="add-title">Add appliances</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="m-search">
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="cat-q" placeholder="Search, for example fridge or pump" aria-label="Search appliances" autocomplete="off">
+      </div>
+      <div class="m-body catalog">
+        <div class="groups" id="groups" role="group" aria-label="Appliance groups"></div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="m-foot">
+        <button type="button" class="link-btn" id="add-custom">Not listed? Add your own</button>
+        <span class="cat-status" id="cat-status" role="status"></span>
+        <button type="button" class="btn primary" data-close>Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal small" id="edit-dlg" aria-labelledby="edit-title">
+    <div class="m-wrap">
+      <div class="m-head">
+        <h2 id="edit-title">Edit appliance</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="m-body">
+        <label class="f-lbl" for="e-name">Name</label>
+        <input type="text" id="e-name" placeholder="For example, deep freezer">
+        <div class="e-grid">
+          <div>
+            <label class="f-lbl" for="e-watts">Watts each</label>
+            <div class="with-unit"><input type="number" id="e-watts" min="0" step="1" inputmode="decimal"><span>W</span></div>
+          </div>
+          <div>
+            <span class="f-lbl" id="e-qty-l">How many</span>
+            <div class="stepper">
+              <button type="button" id="e-minus" aria-label="One fewer">−</button>
+              <input type="number" id="e-qty" min="1" step="1" inputmode="numeric" aria-labelledby="e-qty-l">
+              <button type="button" id="e-plus" aria-label="One more">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="f-lbl" for="e-hours" id="e-hours-l">Hours</label>
+            <div class="with-unit"><input type="number" id="e-hours" min="0" max="24" step="0.5" inputmode="decimal"><span>h</span></div>
+          </div>
+        </div>
+        <p class="q-help" id="e-help"></p>
+        <p class="e-calc" id="e-calc" aria-live="polite"></p>
+      </div>
+      <div class="m-foot">
+        <button type="button" class="link-btn danger" id="e-remove">Remove</button>
+        <button type="button" class="btn primary" data-close>Done</button>
+      </div>
+    </div>
+  </dialog>
+
   <script type="module">
     import { sizeSystem } from './src/core.js';
     import { APPLIANCE_GROUPS, APPLIANCES, EXAMPLE } from './src/appliances.js';
@@ -616,7 +710,8 @@
     };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
+    // Lower-case the first letter for use mid-sentence, but leave LED, TV and the like alone
+    const lower = (s) => (s && /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
     const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
     const lang = (navigator.language || 'en').slice(0, 2);
 
@@ -643,49 +738,147 @@
         : { value: s.worst, label: `${s.worstMonth} sun`, month: s.worstIndex };
     }
 
-    // ---- Add appliances: groups and tap-to-add tiles ---------------------------
+    // ---- Add appliances: a modal with search, groups and tap-to-add tiles ------
     let group = 0;
     const countOf = (name) => state.items.filter((i) => i.name === name).reduce((n, i) => n + (Number(i.qty) || 0), 0);
+    const groupOf = (name) => APPLIANCE_GROUPS.find((g) => g.items.some((a) => a.name === name))?.group ?? '';
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     function renderCatalog() {
+      const q = norm($('cat-q').value.trim());
       $('groups').innerHTML = APPLIANCE_GROUPS.map((g, i) => {
         const n = g.items.reduce((t, a) => t + countOf(a.name), 0);
-        return `<button type="button" class="group-btn" aria-pressed="${i === group}" data-g="${i}"><span>${esc(g.group)}</span>${n ? `<span class="c">${n}</span>` : ''}</button>`;
+        return `<button type="button" class="group-btn" aria-pressed="${!q && i === group}" data-g="${i}"><span>${esc(g.group)}</span>${n ? `<span class="c">${n}</span>` : ''}</button>`;
       }).join('');
-      $('chips').innerHTML = APPLIANCE_GROUPS[group].items.map((a) => {
+      const list = q
+        ? APPLIANCES.filter((a) => q.split(/\s+/).every((w) => norm(`${a.name} ${groupOf(a.name)}`).includes(w)))
+        : APPLIANCE_GROUPS[group].items;
+      $('chips').innerHTML = list.map((a) => {
         const n = countOf(a.name);
         return `<button type="button" class="chip${n ? ' in' : ''}" data-name="${esc(a.name)}" aria-label="Add ${esc(a.name)}, ${a.watts} watts${n ? `, ${n} in your list` : ''}">
-          <span class="nm">${esc(a.name)}</span><span class="w">${fmt(a.watts)} W</span>${n ? `<span class="qty">× ${n}</span>` : ''}</button>`;
-      }).join('');
+          <span class="nm">${esc(a.name)}</span><span class="w">${fmt(a.watts)} W</span>${q ? `<span class="g">${esc(groupOf(a.name))}</span>` : ''}
+          ${n ? `<span class="qty">× ${n}</span>` : `<span class="plus">${icon('plus')}</span>`}</button>`;
+      }).join('') || `<p class="none">Nothing called “${esc($('cat-q').value.trim())}” in the list. Use “Not listed? Add your own” below.</p>`;
     }
-    function showCatalog(on, { quiet = false } = {}) {
-      $('list-view').hidden = on;
-      $('catalog-view').hidden = !on;
+    function openAdd() {
+      clearUndo();
+      $('cat-q').value = '';
       $('cat-status').textContent = '';
-      if (quiet) return;
-      if (on) renderCatalog();
-      flip(on ? $('catalog-view') : $('list-view'), on ? 1 : -1);
-      (on ? $('cat-title') : $('add-open')).focus({ preventScroll: true });
+      renderCatalog();
+      $('add-dlg').showModal();
+      // On a touch screen the keyboard would cover the tiles, so only focus search with a mouse and keyboard
+      if (!matchMedia('(pointer: coarse)').matches) $('cat-q').focus();
+      else $('add-title').focus?.();
     }
     $('groups').addEventListener('click', (e) => {
       const b = e.target.closest('[data-g]');
       if (!b) return;
       group = Number(b.dataset.g);
+      $('cat-q').value = '';
       renderCatalog();
       $('groups').querySelector(`[data-g="${group}"]`).focus();
     });
+    $('cat-q').addEventListener('input', renderCatalog);
     $('chips').addEventListener('click', (e) => {
       const b = e.target.closest('.chip');
       if (!b) return;
       const p = APPLIANCES.find((a) => a.name === b.dataset.name);
       const have = state.items.find((i) => i.name === p.name);
       if (have) have.qty = (Number(have.qty) || 0) + 1;
-      else state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: state.mode === 'backup' ? Math.min(p.hours, state.outage) : p.hours, surge: p.surge });
-      renderRows(); update(); renderCatalog();
+      else state.items.push({ name: p.name, watts: p.watts, qty: 1, hours: state.mode === 'backup' ? Math.min(p.hours, Number(state.outage) || 24) : p.hours, surge: p.surge });
+      update(); renderCatalog();
       $('chips').querySelector(`[data-name="${CSS.escape(p.name)}"]`)?.focus();
-      $('cat-status').textContent = `Added. ${countOf(p.name)} × ${lower(p.name)} in your list`;
+      $('cat-status').textContent = `${countOf(p.name)} × ${lower(p.name)} in your list`;
     });
-    $('add-open').addEventListener('click', () => showCatalog(true));
-    $('add-done').addEventListener('click', () => showCatalog(false));
+    $('add-open').addEventListener('click', openAdd);
+    $('add-dlg').addEventListener('close', () => $('add-open').focus());
+
+    // ---- Edit one appliance ------------------------------------------------------
+    let editing = -1, editingNew = false;
+    const hoursLimit = () => (state.mode === 'backup' ? Number(state.outage) || 24 : 24);
+    function renderEditCalc() {
+      const a = state.items[editing];
+      if (!a) return;
+      const w = Number(a.watts) || 0, n = Number(a.qty) || 0, h = Math.min(24, Number(a.hours) || 0);
+      const over = state.mode === 'backup' && Number(a.hours) > hoursLimit();
+      $('e-calc').classList.toggle('over', over);
+      $('e-calc').innerHTML = over
+        ? `${fmt(Number(a.hours))} hours is longer than the ${fmt(hoursLimit())}-hour outage. Use the hours it runs while the power is off.`
+        : `${fmt(n)} × ${fmt(w)} W × ${fmt(h, h % 1 ? 1 : 0)} h = <b>${fmt(w * n * h)} Wh</b>${state.mode === 'offgrid' ? ' a day' : ' during the outage'}`;
+    }
+    function openEdit(i, { isNew = false } = {}) {
+      clearUndo();
+      editing = i; editingNew = isNew;
+      const a = state.items[i];
+      $('edit-title').textContent = isNew ? 'Add your own appliance' : (a.name || 'Edit appliance');
+      $('e-remove').textContent = isNew ? 'Cancel' : 'Remove';
+      $('e-name').value = a.name;
+      $('e-watts').value = a.watts;
+      $('e-qty').value = a.qty;
+      $('e-hours').value = a.hours;
+      $('e-hours-l').textContent = state.mode === 'offgrid' ? 'Hours a day' : 'Hours used';
+      const motor = a.surge > 1 ? ` It has a motor, so it starts at about ${fmt(a.surge, a.surge % 1 ? 1 : 0)}× its power for a moment. The inverter is sized for that.` : '';
+      $('e-help').textContent = (state.mode === 'offgrid'
+        ? 'Count the hours it runs in a day. Fridges and freezers cycle on and off, so count about a third to half the day.'
+        : `Count the hours it runs while the power is off, up to ${fmt(hoursLimit())}. Fridges and freezers cycle on and off, so count about half.`) + motor;
+      renderEditCalc();
+      $('edit-dlg').showModal();
+      const first = isNew ? $('e-name') : $('e-hours');
+      first.focus(); if (!isNew) first.select();
+    }
+    const editField = (id, key, parse) => $(id).addEventListener('input', (e) => {
+      const a = state.items[editing];
+      if (!a) return;
+      a[key] = parse(e.target.value);
+      if (key === 'name' && !editingNew) $('edit-title').textContent = a.name || 'Edit appliance';
+      update(); renderEditCalc();
+    });
+    const num = (v) => (v === '' ? '' : Number(v));
+    editField('e-name', 'name', (v) => v);
+    editField('e-watts', 'watts', num);
+    editField('e-qty', 'qty', num);
+    editField('e-hours', 'hours', num);
+    const stepQty = (d) => {
+      const a = state.items[editing];
+      a.qty = Math.max(1, (Number(a.qty) || 0) + d);
+      $('e-qty').value = a.qty;
+      update(); renderEditCalc();
+    };
+    $('e-minus').addEventListener('click', () => stepQty(-1));
+    $('e-plus').addEventListener('click', () => stepQty(1));
+    $('e-remove').addEventListener('click', () => {
+      const [gone] = state.items.splice(editing, 1);
+      const before = editing;
+      editing = -1;
+      $('edit-dlg').close();
+      update();
+      if (!editingNew) offerUndo(`Removed ${lower(gone.name) || 'the appliance'}.`, (items) => items.splice(before, 0, gone));
+      focusAfterList(before);
+    });
+    $('edit-dlg').addEventListener('close', () => {
+      const i = editing;
+      editing = -1;
+      if (i < 0) return;
+      const a = state.items[i];
+      // A new appliance closed before anything was typed is dropped
+      if (editingNew && !String(a.name).trim() && !Number(a.watts)) { state.items.splice(i, 1); update(); focusAfterList(i); return; }
+      update();
+      $('rows').querySelector(`[data-i="${i}"]`)?.focus();
+    });
+    $('add-custom').addEventListener('click', () => {
+      $('add-dlg').close();
+      state.items.push({ name: '', watts: '', qty: 1, hours: '', surge: 1 });
+      update();
+      openEdit(state.items.length - 1, { isNew: true });
+    });
+    function focusAfterList(i) {
+      const tiles = $('rows').querySelectorAll('.app');
+      (tiles[Math.min(i, tiles.length - 1)] ?? $('add-open')).focus();
+    }
+
+    // Close a modal from its buttons, or by clicking the dimmed page around it
+    document.querySelectorAll('dialog.modal').forEach((d) => {
+      d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+    });
 
     // ---- Location: search, list, NASA lookup ---------------------------------
     const input = $('place-input');
@@ -887,59 +1080,53 @@
       $('autonomy').value = state.autonomy;
       $('outage-field').hidden = state.mode !== 'backup';
       $('autonomy-field').hidden = state.mode !== 'offgrid';
-      $('hours-hint').textContent = state.mode === 'offgrid'
-        ? 'Hours means how long each one runs in a day. For fridges and freezers, count about a third to half the day.'
-        : `Hours means how long each one runs during the ${fmt(Number(state.outage) || 0)}-hour outage. For fridges and freezers, count about half.`;
     }
 
     function renderRows() {
       const box = $('rows');
       if (!state.items.length) {
-        box.innerHTML = '<p class="empty">No appliances yet. Use Add appliances below, starting with the ones you can\'t do without.</p>';
+        box.innerHTML = '<li class="empty">No appliances yet. Add what you run when the power is off, starting with the ones you can\'t do without.</li>';
         return;
       }
-      box.innerHTML = '';
-      state.items.forEach((item, i) => {
-        const row = document.createElement('div');
-        row.className = 'item grid-row';
-        row.innerHTML = `
-          <div class="name-cell"><span class="lbl">Appliance</span><input type="text" aria-label="Appliance ${i + 1} name" data-k="name" placeholder="Name">
-            ${item.surge > 1 ? `<div class="motor">Motor, starts at about ${fmt(item.surge, item.surge % 1 ? 1 : 0)}× its power</div>` : ''}</div>
-          <div><span class="lbl">Watts each</span><input type="number" min="0" step="1" inputmode="decimal" aria-label="Watts each" data-k="watts"></div>
-          <div><span class="lbl">How many</span><input type="number" min="0" step="1" inputmode="numeric" aria-label="How many" data-k="qty"></div>
-          <div><span class="lbl">Hours</span><input type="number" min="0" max="24" step="0.5" inputmode="decimal" aria-label="Hours used" data-k="hours"></div>
-          <div class="row-wh" data-wh></div>
-          <button type="button" class="icon-btn" aria-label="Remove ${esc(item.name || 'appliance')}">${icon('x')}</button>`;
-        row.querySelectorAll('input').forEach((el) => {
-          el.value = item[el.dataset.k];
-          el.addEventListener('input', () => {
-            const k = el.dataset.k;
-            item[k] = k === 'name' ? el.value : el.value === '' ? '' : Number(el.value);
-            update();
-          });
-        });
-        row.querySelector('.icon-btn').addEventListener('click', () => {
-          state.items.splice(i, 1);
-          renderRows(); update();
-          (box.querySelectorAll('.icon-btn')[Math.min(i, state.items.length - 1)] ?? $('add-open')).focus();
-        });
-        box.append(row);
-      });
+      const limit = hoursLimit();
+      box.innerHTML = state.items.map((a, i) => {
+        const w = Number(a.watts) || 0, n = Number(a.qty) || 0, h = Number(a.hours) || 0;
+        const wh = w * n * Math.min(24, h);
+        const over = state.mode === 'backup' && h > limit;
+        const todo = !w || !h;
+        const name = a.name || 'Unnamed appliance';
+        const meta = todo ? `Add ${!w ? 'watts' : ''}${!w && !h ? ' and ' : ''}${!h ? 'hours' : ''}`
+          : over ? `${fmt(h)} h, longer than the outage`
+          : `${n > 1 ? `${fmt(n)} × ` : ''}${fmt(w)} W, ${fmt(h, h % 1 ? 1 : 0)} h`;
+        return `<li><button type="button" class="app${over ? ' over' : ''}${todo ? ' todo' : ''}" data-i="${i}" aria-label="${esc(name)}: ${esc(meta)}, ${fmt(wh)} watt-hours. Edit">
+          <span class="nm">${esc(name)}</span><span class="wh">${fmt(wh)} Wh</span><span class="meta">${esc(meta)}</span></button></li>`;
+      }).join('');
     }
+    $('rows').addEventListener('click', (e) => {
+      const b = e.target.closest('.app');
+      if (b) openEdit(Number(b.dataset.i));
+    });
 
-    function renderRowFigures() {
-      const limit = state.mode === 'backup' ? Number(state.outage) || 24 : 24;
-      $('rows').querySelectorAll('.item').forEach((row, i) => {
-        const a = state.items[i];
-        const wh = (Number(a.watts) || 0) * (Number(a.qty) || 0) * Math.min(24, Number(a.hours) || 0);
-        row.querySelector('[data-wh]').textContent = `${fmt(wh)} Wh`;
-        const over = state.mode === 'backup' && Number(a.hours) > limit;
-        const hrs = row.querySelector('input[data-k="hours"]');
-        hrs.classList.toggle('over', over);
-        row.querySelector('.over-note')?.remove();
-        if (over) row.insertAdjacentHTML('beforeend', `<div class="over-note">More hours than the ${fmt(limit)}-hour outage</div>`);
+    // Clearing or replacing the list can be undone until the next change
+    let undoState = null;
+    function listHelp() {
+      $('list-help').textContent = state.items.length
+        ? 'Tap an appliance to change its watts, how many or the hours it runs.'
+        : '';
+    }
+    function offerUndo(text, restore) {
+      const before = state.items.map((a) => ({ ...a }));
+      undoState = { restore, before };
+      $('list-help').innerHTML = `${esc(text)}<button type="button" class="link-btn undo" id="undo">Undo</button>`;
+      $('undo').addEventListener('click', () => {
+        const items = state.items;
+        undoState.restore(items);
+        undoState = null;
+        update(); listHelp();
+        $('rows').querySelector('.app')?.focus();
       });
     }
+    function clearUndo() { if (undoState) { undoState = null; listHelp(); } }
 
     // ---- Render: result ------------------------------------------------------
     function kitPanels(n) {
@@ -1032,7 +1219,8 @@
     }
 
     function update() {
-      renderRowFigures();
+      renderRows();
+      if (!undoState) listHelp();
       renderResult();
       history.replaceState(null, '', `#${toHash()}`);
     }
@@ -1043,13 +1231,20 @@
     $('panel').addEventListener('change', (e) => { state.panel = Number(e.target.value); update(); });
     $('outage').addEventListener('input', (e) => { state.outage = Math.min(24, Math.max(1, Number(e.target.value) || 12)); update(); });
     $('autonomy').addEventListener('input', (e) => { state.autonomy = Math.min(7, Math.max(1, Number(e.target.value) || 1)); update(); });
-    $('add-custom').addEventListener('click', () => {
-      state.items.push({ name: '', watts: '', qty: 1, hours: '', surge: 1 });
-      renderRows(); update();
-      $('rows').querySelector('.item:last-child input[data-k="name"]').focus();
+    $('example').addEventListener('click', () => {
+      const saved = state.items.map((a) => ({ ...a }));
+      state.items = EXAMPLE.map((a) => ({ ...a }));
+      update();
+      if (saved.length) offerUndo('Example loaded.', (items) => { items.length = 0; items.push(...saved); });
     });
-    $('example').addEventListener('click', () => { state.items = EXAMPLE.map((a) => ({ ...a })); renderRows(); update(); $('status').textContent = ''; });
-    $('clear').addEventListener('click', () => { state.items = []; renderRows(); update(); $('add-open').focus(); });
+    $('clear').addEventListener('click', () => {
+      if (!state.items.length) return;
+      const saved = state.items.map((a) => ({ ...a }));
+      state.items = [];
+      update();
+      offerUndo('List cleared.', (items) => items.push(...saved));
+      $('add-open').focus();
+    });
     // The result card flips to the working and back
     function showWorking(on) {
       $('res-main').hidden = on;
@@ -1093,7 +1288,6 @@
         t.tabIndex = on ? 0 : -1;
       });
       document.querySelectorAll('.page').forEach((p, i) => { p.hidden = i + 1 !== n; });
-      if (n !== 3 && !$('catalog-view').hidden) showCatalog(false, { quiet: true });
       const shown = n === RESULT ? $('result') : $(`page-${n}`);
       flip(shown, dir);
       $('back').dataset.off = String(n === 1);
